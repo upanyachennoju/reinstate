@@ -11,12 +11,14 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { loadEnvConfig } from "@next/env";
 import { configureBank, retainItem, resetBank } from "../src/lib/hindsight";
 
 const dir = path.join(process.cwd(), "data");
 const read = (f: string) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
 
 async function main() {
+  loadEnvConfig(process.cwd());
   const cfg = read("bank_config.json");
   const items = read("seed_items.json") as {
     bank: string; content: string; context: string; timestamp: string; source_id: string;

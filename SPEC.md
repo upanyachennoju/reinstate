@@ -8,7 +8,7 @@
 
 ## Stack
 - Next.js (TypeScript), Tailwind, shadcn/ui
-- LLM: Groq (`openai/gpt-oss-120b`, fallback `qwen/qwen3-32b`). Validate every structured output with zod, retry once, then fall back to plain JSON parsing.
+- LLM: Groq (`openai/gpt-oss-120b`, fallback `qwen/qwen3.8-27b`). Validate every structured output with zod, retry once, then fall back to plain JSON parsing.
 - Memory: Hindsight Cloud (docs: https://hindsight.ai/oss/). **Read the Retain, Recall, Reflect, Memory Banks, Mental Models and Pages API pages BEFORE writing `src/lib/hindsight.ts`. Do not guess method names.**
 - Storage: none. Seed data lives in `data/*.json`.
 

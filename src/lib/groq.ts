@@ -2,6 +2,29 @@ import { z } from "zod";
 
 const MODELS = ["openai/gpt-oss-20b", "qwen/qwen3.8-27b"] as const;
 type Message = { role: "system" | "user" | "assistant"; content: string };
+const MAX_429_RETRIES = 3;
+
+class GroqRateLimitError extends Error {
+  statusCode = 429;
+}
+
+const wait = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+function retryAfterDelay(value: string | null): number | undefined {
+  if (!value) return undefined;
+  const seconds = Number(value);
+  if (Number.isFinite(seconds)) return Math.max(0, seconds * 1000);
+  const date = Date.parse(value);
+  return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now());
+}
+
+async function errorDetail(response: Response): Promise<string> {
+  const raw = await response.text();
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed?.error?.message ?? parsed?.message ?? "";
+  } catch { return raw.slice(0, 300); }
+}
 
 function parseJsonText(raw: string): unknown {
   const trimmed = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
@@ -19,18 +42,32 @@ async function requestCompletion(messages: Message[], preferredModel: typeof MOD
   let lastError: unknown;
   const models = preferredModel === MODELS[0] ? MODELS : [preferredModel, MODELS[0]] as const;
   for (const model of models) {
-    try {
-      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ model, messages, temperature: 0.2, response_format: { type: "json_object" } }),
-      });
-      if (!response.ok) throw new Error(`Groq ${model} request failed (${response.status}).`);
-      const payload = await response.json();
-      const content = payload.choices?.[0]?.message?.content;
-      if (typeof content !== "string") throw new Error(`Groq ${model} returned no message content.`);
-      return content;
-    } catch (error) { lastError = error; }
+    for (let retry = 0; retry <= MAX_429_RETRIES; retry += 1) {
+      try {
+        const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model, messages, temperature: 0.2, response_format: { type: "json_object" } }),
+        });
+        if (response.status === 429) {
+          const detail = await errorDetail(response);
+          if (retry < MAX_429_RETRIES) {
+            await wait(retryAfterDelay(response.headers.get("retry-after")) ?? 500 * 2 ** retry);
+            continue;
+          }
+          throw new GroqRateLimitError(`Groq ${model} request was rate limited (429) after ${MAX_429_RETRIES} retries.${detail ? ` ${detail}` : ""}`);
+        }
+        if (!response.ok) throw new Error(`Groq ${model} request failed (${response.status}).${await errorDetail(response)}`);
+        const payload = await response.json();
+        const content = payload.choices?.[0]?.message?.content;
+        if (typeof content !== "string") throw new Error(`Groq ${model} returned no message content.`);
+        return content;
+      } catch (error) {
+        if (error instanceof GroqRateLimitError) throw error;
+        lastError = error;
+        break;
+      }
+    }
   }
   throw lastError instanceof Error ? lastError : new Error("Groq request failed.");
 }

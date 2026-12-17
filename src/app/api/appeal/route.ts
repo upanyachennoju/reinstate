@@ -185,6 +185,8 @@ export async function POST(request: Request) {
     return NextResponse.json(result);
   } catch (error) {
     console.error("Appeal drafting failed:", error);
+    const statusCode = typeof error === "object" && error !== null && "statusCode" in error ? Number(error.statusCode) : 0;
+    if (statusCode === 429) return NextResponse.json({ error: "Drafting is busy because Groq is rate limiting requests. The app retried with backoff; please wait briefly and try again." }, { status: 429 });
     return NextResponse.json({ error: error instanceof Error ? error.message : "Appeal drafting failed." }, { status: 502 });
   }
 }

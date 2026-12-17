@@ -135,6 +135,40 @@ export function invalidateObservationCache(bankId: string) {
   for (const key of historyCache.keys()) if (key.startsWith(`${bankId}:`)) historyCache.delete(key);
 }
 
+function formatHistoryEntry(entry: unknown): string {
+  if (typeof entry === "string") {
+    try { return formatHistoryEntry(JSON.parse(entry)); } catch { return entry; }
+  }
+  if (!entry || typeof entry !== "object") return String(entry ?? "");
+  const record = entry as Record<string, unknown>;
+  const lines: string[] = [];
+  const previousText = typeof record.previous_text === "string" ? record.previous_text : "";
+  if (previousText) lines.push(`Observation: ${previousText}`);
+
+  const sourceFacts = Array.isArray(record.source_facts) ? record.source_facts : Array.isArray(record.supporting_facts) ? record.supporting_facts : [];
+  const seen = new Set<string>();
+  for (const source of sourceFacts) {
+    if (!source || typeof source !== "object") continue;
+    const fact = source as Record<string, unknown>;
+    const text = typeof fact.text === "string" ? fact.text : "";
+    const context = typeof fact.context === "string" ? fact.context : "";
+    const identity = `${text}\u0000${context}`;
+    if (!text || seen.has(identity)) continue;
+    seen.add(identity);
+    const details = context.split(";").map((part) => part.trim()).filter(Boolean).map((part) => {
+      const [rawKey, ...rest] = part.split("=");
+      if (!rest.length) return part;
+      const key = rawKey.trim().replace(/_/g, " ");
+      let value = rest.join("=").trim();
+      if (key === "evidence") value = value.replace(/^Evidence checklist in the draft:\s*/i, "Checklist: ");
+      return `${key[0].toUpperCase()}${key.slice(1)}: ${value}`;
+    });
+    lines.push(`Supporting fact: ${text}${details.length ? `\n${details.map((detail) => `  - ${detail}`).join("\n")}` : ""}`);
+  }
+  if (!lines.length && typeof record.text === "string") lines.push(record.text);
+  return lines.length ? lines.join("\n\n") : JSON.stringify(entry, null, 2);
+}
+
 async function fetchObservationHistory(bankId: string, memoryId: string): Promise<string[]> {
   const baseUrl = process.env.HINDSIGHT_BASE_URL || CLOUD_BASE_URL;
   return withHindsightRetry(async () => {
@@ -150,7 +184,7 @@ async function fetchObservationHistory(bankId: string, memoryId: string): Promis
     if (!response.ok) throw new Error(`Hindsight observation history request failed (${response.status}).`);
     const payload = await response.json() as RawObservationHistory | unknown[];
     const entries = Array.isArray(payload) ? payload : (payload.history ?? payload.items ?? payload.entries ?? [payload]);
-    return entries.map((entry) => typeof entry === "string" ? entry : JSON.stringify(entry));
+    return entries.map(formatHistoryEntry);
   });
 }
 

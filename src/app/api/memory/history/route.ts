@@ -7,7 +7,8 @@ export async function GET(request: Request) {
   const memoryId = params.get("memoryId");
   if (!bank || !memoryId) return NextResponse.json({ error: "Provide bank and memoryId." }, { status: 400 });
   try {
-    return NextResponse.json({ history: await getObservationHistory(bank, memoryId) });
+    const result = await getObservationHistory(bank, memoryId);
+    return NextResponse.json({ history: result.entries, supportingFactsOnly: result.supportingFactsOnly });
   } catch (error) {
     const statusCode = typeof error === "object" && error !== null && "statusCode" in error ? Number(error.statusCode) : 0;
     if (statusCode === 429) {

@@ -67,7 +67,9 @@ export async function retainItem(
     timestamp: options.timestamp,
     documentId: options.documentId,
     metadata: options.metadata,
-    async: false,
+    // Observation history is rebuilt from async operations; synchronous retains
+    // do not create the operation records required by Hindsight's history API.
+    async: true,
   }));
   invalidateObservationCache(bankId);
   return result;
@@ -90,12 +92,13 @@ export async function reflect(bankId: string, query: string) {
 
 type RawObservationHistory = { history?: unknown[]; items?: unknown[]; entries?: unknown[] };
 export type Observation = { id: string; bank: string; belief: string; evidence_count: number; updated_at?: string | null };
+export type ObservationHistoryStep = { date: string; olderBelief: string; newerBelief: string; evidenceCount: number | null; evidence: string[] };
 
 type RetryableError = Error & { statusCode?: number; retryAfter?: string | null };
 
 const OBSERVATION_CACHE_TTL_MS = 30_000;
 const observationCache = new Map<string, { expiresAt: number; value: Promise<Observation[]> }>();
-const historyCache = new Map<string, { expiresAt: number; value: Promise<string[]> }>();
+const historyCache = new Map<string, { expiresAt: number; value: Promise<ObservationHistory> }>();
 
 const pause = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
@@ -135,41 +138,39 @@ export function invalidateObservationCache(bankId: string) {
   for (const key of historyCache.keys()) if (key.startsWith(`${bankId}:`)) historyCache.delete(key);
 }
 
-function formatHistoryEntry(entry: unknown): string {
+function normalizeHistoryEntry(entry: unknown): ObservationHistoryStep {
   if (typeof entry === "string") {
-    try { return formatHistoryEntry(JSON.parse(entry)); } catch { return entry; }
+    try { return normalizeHistoryEntry(JSON.parse(entry)); } catch { return { date: "", olderBelief: "", newerBelief: entry, evidenceCount: null, evidence: [] }; }
   }
-  if (!entry || typeof entry !== "object") return String(entry ?? "");
+  if (!entry || typeof entry !== "object") return { date: "", olderBelief: "", newerBelief: String(entry ?? ""), evidenceCount: null, evidence: [] };
   const record = entry as Record<string, unknown>;
-  const lines: string[] = [];
-  const previousText = typeof record.previous_text === "string" ? record.previous_text : "";
-  if (previousText) lines.push(`Observation: ${previousText}`);
-
+  const firstString = (...keys: string[]) => {
+    for (const key of keys) if (typeof record[key] === "string" && record[key]) return record[key] as string;
+    return "";
+  };
+  const olderBelief = firstString("previous_text", "older_belief", "old_text", "previous_belief", "belief_before", "before");
+  const newerBelief = firstString("new_text", "text", "belief", "current_text", "newer_belief", "belief_after", "after", "new_observation");
+  const date = firstString("created_at", "timestamp", "updated_at", "occurred_at", "observed_at", "operation_timestamp", "date");
   const sourceFacts = Array.isArray(record.source_facts) ? record.source_facts : Array.isArray(record.supporting_facts) ? record.supporting_facts : [];
   const seen = new Set<string>();
+  const evidence: string[] = [];
   for (const source of sourceFacts) {
     if (!source || typeof source !== "object") continue;
     const fact = source as Record<string, unknown>;
     const text = typeof fact.text === "string" ? fact.text : "";
-    const context = typeof fact.context === "string" ? fact.context : "";
-    const identity = `${text}\u0000${context}`;
+    const identity = text;
     if (!text || seen.has(identity)) continue;
     seen.add(identity);
-    const details = context.split(";").map((part) => part.trim()).filter(Boolean).map((part) => {
-      const [rawKey, ...rest] = part.split("=");
-      if (!rest.length) return part;
-      const key = rawKey.trim().replace(/_/g, " ");
-      let value = rest.join("=").trim();
-      if (key === "evidence") value = value.replace(/^Evidence checklist in the draft:\s*/i, "Checklist: ");
-      return `${key[0].toUpperCase()}${key.slice(1)}: ${value}`;
-    });
-    lines.push(`Supporting fact: ${text}${details.length ? `\n${details.map((detail) => `  - ${detail}`).join("\n")}` : ""}`);
+    evidence.push(text);
   }
-  if (!lines.length && typeof record.text === "string") lines.push(record.text);
-  return lines.length ? lines.join("\n\n") : JSON.stringify(entry, null, 2);
+  const rawCount = record.evidence_count ?? record.proof_count;
+  const evidenceCount = typeof rawCount === "number" ? rawCount : sourceFacts.length ? sourceFacts.length : null;
+  return { date, olderBelief, newerBelief, evidenceCount, evidence };
 }
 
-async function fetchObservationHistory(bankId: string, memoryId: string): Promise<string[]> {
+type ObservationHistory = { entries: ObservationHistoryStep[]; supportingFactsOnly: boolean };
+
+async function fetchObservationHistory(bankId: string, memoryId: string): Promise<ObservationHistory> {
   const baseUrl = process.env.HINDSIGHT_BASE_URL || CLOUD_BASE_URL;
   return withHindsightRetry(async () => {
     const response = await fetch(`${baseUrl}/v1/default/banks/${encodeURIComponent(bankId)}/memories/${encodeURIComponent(memoryId)}/history`, {
@@ -184,7 +185,17 @@ async function fetchObservationHistory(bankId: string, memoryId: string): Promis
     if (!response.ok) throw new Error(`Hindsight observation history request failed (${response.status}).`);
     const payload = await response.json() as RawObservationHistory | unknown[];
     const entries = Array.isArray(payload) ? payload : (payload.history ?? payload.items ?? payload.entries ?? [payload]);
-    return entries.map(formatHistoryEntry);
+    if (entries.length) return { entries: entries.map(normalizeHistoryEntry), supportingFactsOnly: false };
+
+    // Older observations may have been created by synchronous retains, which
+    // Hindsight excludes from its operation-based observation history. Their
+    // current source facts are still available from the observation detail.
+    const observation = await withHindsightRetry(() => getHindsightClient().getMemory(bankId, memoryId));
+    const facts = observation.source_memories ?? [];
+    return {
+      entries: facts.filter((fact): fact is typeof fact & { text: string } => Boolean(fact.text)).map((fact) => ({ date: "", olderBelief: "", newerBelief: "", evidenceCount: null, evidence: [fact.text] })),
+      supportingFactsOnly: facts.length > 0,
+    };
   });
 }
 
@@ -198,7 +209,7 @@ export async function listObservations(bankId: string): Promise<Observation[]> {
   }));
 }
 
-export async function getObservationHistory(bankId: string, memoryId: string): Promise<string[]> {
+export async function getObservationHistory(bankId: string, memoryId: string): Promise<ObservationHistory> {
   return cached(historyCache, `${bankId}:${memoryId}`, () => fetchObservationHistory(bankId, memoryId));
 }
 

@@ -8,7 +8,7 @@ import appealsData from "../../../../data/appeals.json";
 import noticesData from "../../../../data/notices.json";
 import sellersData from "../../../../data/sellers.json";
 
-type RetrievedMemory = { id: string; text: string; context?: string; type?: string };
+type RetrievedMemory = { id: string; text: string; context?: string; type?: string; metadata?: Record<string, string>; document_id?: string };
 type Draft = ReturnType<typeof poaSchema.parse>;
 const MAX_NOTICE_CHARS = 12_000;
 const MAX_REFLECT_CHARS = 2_400;
@@ -28,6 +28,46 @@ function memoryMatchesType(memory: RetrievedMemory, violationType: string) {
   if (violationType === "inauthentic") return /inauthentic|authenticity|counterfeit/.test(source);
   if (violationType === "used_as_new") return /used[- ]as[- ]new|condition/.test(source);
   return /ip_complaint|intellectual property/.test(source);
+}
+
+function outcomeResult(memory: RetrievedMemory): "rejected" | "reinstated" | null {
+  const source = `${memory.context ?? ""} ${JSON.stringify(memory.metadata ?? {})} ${memory.text}`;
+  const explicit = source.match(/\bresult\s*=\s*(rejected|reinstated)\b/i)?.[1]?.toLowerCase();
+  const narrative = source.match(/\b(?:outcome\s*:\s*|was\s+)(rejected|reinstated)\b/i)?.[1]?.toLowerCase();
+  const value = explicit ?? narrative;
+  return value === "rejected" || value === "reinstated" ? value : null;
+}
+
+function sameOutcomeType(memory: RetrievedMemory, violationType: string) {
+  const declared = `${memory.context ?? ""} ${JSON.stringify(memory.metadata ?? {})}`.match(/(?:^|[;,{\s])(?:type|violation_type)\s*=\s*["']?([a-z_]+)/i)?.[1];
+  return declared ? declared.toLowerCase() === violationType : memoryMatchesType(memory, violationType);
+}
+
+function outcomeIdentity(memory: RetrievedMemory, violationType: string) {
+  const source = `${memory.context ?? ""} ${memory.text}`;
+  const seller = source.match(/^\s*([^:;]+)\s*:/)?.[1]?.trim().toLowerCase() ?? memory.metadata?.seller?.toLowerCase() ?? "";
+  const asin = source.match(/\bB0[A-Z0-9]{8}\b/i)?.[0]?.toUpperCase() ?? "";
+  const attempt = source.match(/\battempt\s*=?\s*(\d+)/i)?.[1] ?? "";
+  const result = outcomeResult(memory) ?? "";
+  return seller && attempt ? `${seller}|${violationType}|${asin}|${attempt}|${result}` : memory.id;
+}
+
+function outcomeEvidence(memory: RetrievedMemory): string[] {
+  const source = `${memory.context ?? ""}; ${JSON.stringify(memory.metadata ?? {})}; ${memory.text}`;
+  const match = source.match(/(?:^|[;,{\s])evidence\s*[:=]\s*["']?([^;,.}\n"']+)/i);
+  return match?.[1].split(/[+,|]/).map((item) => item.trim().toLowerCase().replace(/\s+/g, "_")).filter((item) => item && item !== "none") ?? [];
+}
+
+function strategySummary(reflection: string, violationType: string, outcomeCount: number) {
+  const plain = reflection
+    .replace(/^#{1,6}\s*/gm, "")
+    .replace(/\*\*|__/g, "")
+    .replace(/[`*_]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const sentences = plain.match(/[^.!?]+[.!?]+|[^.!?]+$/g)?.map((part) => part.trim()).filter(Boolean) ?? [];
+  if (!outcomeCount) return `No prior outcome for this seller's ${violationType} case is available yet. ${sentences[0] ?? "This draft uses the current notice and seller facts only."}`;
+  return sentences.slice(0, 2).join(" ").slice(0, 460) || `Reflection found ${outcomeCount} prior ${violationType} outcome${outcomeCount === 1 ? "" : "s"}.`;
 }
 
 const knownProductNames = [...new Set([
@@ -102,6 +142,11 @@ export async function POST(request: Request) {
     let sellerMemories: RetrievedMemory[] = [];
     let lessonMemories: RetrievedMemory[] = [];
     let lessonText = "";
+    let reflectionText = "";
+    let priorOutcomeCounts = { total: 0, rejected: 0, reinstated: 0 };
+    let sellerPriorOutcomeCount = 0;
+    let evidenceSupport: Record<string, string> = {};
+    let escalationWarning = "";
     if (parsed.data.memory) {
       const client = getHindsightClient();
       const [sellerRecall, lessonHistory, lessonsReflection] = await Promise.all([
@@ -116,9 +161,48 @@ export async function POST(request: Request) {
         const source = `${memory.context ?? ""} ${memory.text}`.toLowerCase();
         return /inauthentic/.test(source) && /attempt\s*=?\s*1/.test(source) && /rejected|result=rejected/.test(source);
       });
-      const uniqueLessons = [...new Map([...(roundOneRejection ? [roundOneRejection] : []), ...lessonSources].map((memory) => [memory.id, memory])).values()];
-      lessonMemories = uniqueLessons.slice(0, 5);
+      // The reflection's source memories are the exact cross-seller evidence
+      // used for this draft. Include its violation-specific outcome facts and
+      // a small set of other reflected pattern sources; only those records
+      // contribute to the user-facing outcome counts.
+      const typedOutcomeMemories = reflectedMemories.filter((memory) => sameOutcomeType(memory, classification.violation_type) && outcomeResult(memory));
+      sellerPriorOutcomeCount = new Set(sellerMemories.filter((memory) => sameOutcomeType(memory, classification.violation_type) && outcomeResult(memory)).map((memory) => outcomeIdentity(memory, classification.violation_type))).size;
+      const uniqueLessons = [...new Map([
+        ...(roundOneRejection ? [roundOneRejection] : []),
+        ...typedOutcomeMemories.slice(0, 20),
+        ...reflectedMemories.slice(0, 4),
+      ].map((memory) => [memory.id, memory])).values()];
+      lessonMemories = uniqueLessons.slice(0, 25);
+      const includedOutcomes = [...sellerMemories.slice(0, 5), ...lessonMemories]
+        .filter((memory) => sameOutcomeType(memory, classification.violation_type) && outcomeResult(memory));
+      const uniqueOutcomes = [...new Map(includedOutcomes.map((memory) => [outcomeIdentity(memory, classification.violation_type), memory])).values()];
+      priorOutcomeCounts = {
+        total: uniqueOutcomes.length,
+        rejected: uniqueOutcomes.filter((memory) => outcomeResult(memory) === "rejected").length,
+        reinstated: uniqueOutcomes.filter((memory) => outcomeResult(memory) === "reinstated").length,
+      };
       lessonText = sanitizeMemoryFact((lessonsReflection.text ?? "").slice(0, MAX_REFLECT_CHARS));
+      reflectionText = lessonsReflection.text ?? "";
+
+      // Evidence notes are calculated only from the actual, typed outcome
+      // memories returned by this reflection. Counts are displayed as a
+      // retrieved sample and are omitted when none of those outcomes support it.
+      const reflectedOutcomes = [...new Map(lessonMemories
+        .filter((memory) => sameOutcomeType(memory, classification.violation_type) && outcomeResult(memory) === "reinstated")
+        .map((memory) => [outcomeIdentity(memory, classification.violation_type), memory])).values()];
+      const successfulEvidence = new Map<string, number>();
+      for (const memory of reflectedOutcomes) for (const item of outcomeEvidence(memory)) successfulEvidence.set(item, (successfulEvidence.get(item) ?? 0) + 1);
+      for (const item of seller.evidenceOnFile) {
+        const count = successfulEvidence.get(item.toLowerCase()) ?? 0;
+        if (count > 0 && reflectedOutcomes.length > 0) evidenceSupport[item] = `${count} of ${reflectedOutcomes.length} reinstated ${classification.violation_type} appeals included this (retrieved memories)`;
+      }
+
+      const sameAsinRejected = [...new Map(sellerMemories
+        .filter((memory) => outcomeResult(memory) === "rejected")
+        .filter((memory) => `${memory.context ?? ""} ${memory.text}`.match(/\basin\s*=\s*(B0[A-Z0-9]{8})\b/i)?.[1]?.toUpperCase() === allowedAsin.toUpperCase())
+        .map((memory) => [outcomeIdentity(memory, classification.violation_type), memory])).values()];
+      const rejectedAttempts = new Set(sameAsinRejected.map((memory) => `${outcomeIdentity(memory, classification.violation_type)}|${memory.context?.match(/attempt\s*=?\s*(\d+)/i)?.[1] ?? memory.id}`));
+      if (rejectedAttempts.size >= 2) escalationWarning = `This ASIN has ${rejectedAttempts.size} rejected attempts in this seller's retrieved history. Do not resend a generic template; escalate the review and verify the unresolved cause.`;
     }
 
     const hasSellerTypedHistory = sellerMemories.some((memory) => memoryMatchesType(memory, classification.violation_type));
@@ -127,8 +211,8 @@ export async function POST(request: Request) {
       return /inauthentic/.test(source) && /attempt\s*=?\s*1/.test(source) && /rejected|result=rejected/.test(source);
     });
     const retrieved = [
-      ...compactMemories(sellerMemories, 5, 700).map((memory) => ({ ...memory, text: sanitizeMemoryFact(memory.text), bank: seller.bank })),
-      ...compactMemories(lessonMemories, 5, 500).map((memory) => ({ ...memory, text: sanitizeMemoryFact(memory.text), bank: "appeal-lessons" })),
+      ...compactMemories(sellerMemories, 5, 700).map((memory) => ({ ...memory, text: sanitizeMemoryFact(memory.text), context: memory.context ? sanitizeMemoryFact(memory.context) : undefined, bank: seller.bank })),
+      ...compactMemories(lessonMemories, 25, 500).map((memory) => ({ ...memory, text: sanitizeMemoryFact(memory.text), context: memory.context ? sanitizeMemoryFact(memory.context) : undefined, bank: "appeal-lessons" })),
     ];
     const validIds = new Set(retrieved.map((memory) => memory.id));
     const actualSources = new Map([
@@ -182,11 +266,25 @@ export async function POST(request: Request) {
       evidence_checklist: checklist,
       citations,
     });
-    return NextResponse.json(result);
+    return NextResponse.json(result, { headers: {
+      "x-reinstate-prior-outcomes": String(priorOutcomeCounts.total),
+      "x-reinstate-rejections": String(priorOutcomeCounts.rejected),
+      "x-reinstate-reinstatements": String(priorOutcomeCounts.reinstated),
+      "x-reinstate-strategy": encodeURIComponent(sanitizeMemoryFact(strategySummary(reflectionText, classification.violation_type, sellerPriorOutcomeCount))),
+      "x-reinstate-evidence-support": encodeURIComponent(JSON.stringify(evidenceSupport)),
+      "x-reinstate-escalation": encodeURIComponent(escalationWarning),
+    } });
   } catch (error) {
     console.error("Appeal drafting failed:", error);
     const statusCode = typeof error === "object" && error !== null && "statusCode" in error ? Number(error.statusCode) : 0;
-    if (statusCode === 429) return NextResponse.json({ error: "Drafting is busy because Groq is rate limiting requests. The app retried with backoff; please wait briefly and try again." }, { status: 429 });
+    if (statusCode === 429) {
+      const retryHint = error instanceof Error ? error.message.match(/please try again in ([^.]+)/i)?.[1] : undefined;
+      const retryAfter = typeof error === "object" && error !== null && "retryAfter" in error ? String(error.retryAfter ?? "") : "";
+      return NextResponse.json({ error: `Groq is rate-limited${retryHint ? `; retry in ${retryHint}` : ". Wait briefly"}. Then use Regenerate.` }, {
+        status: 429,
+        headers: retryAfter ? { "retry-after": retryAfter } : undefined,
+      });
+    }
     return NextResponse.json({ error: error instanceof Error ? error.message : "Appeal drafting failed." }, { status: 502 });
   }
 }

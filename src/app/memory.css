@@ -1,0 +1,22 @@
+/* Memory evidence and dated observation history */
+.strategy-card{display:flex;gap:11px;align-items:flex-start;margin:0 0 14px;padding:14px 15px;border:1px solid #e0e9df;border-radius:11px;background:linear-gradient(135deg,#f4faf3,#fbfdfb);box-shadow:0 3px 12px #17251a07}
+.strategy-mark{width:30px;height:30px;display:grid;place-items:center;flex:none;border-radius:9px;background:#e5f1e5;color:#478057}
+.strategy-card strong{display:block;margin:1px 0 4px;font-size:11px;color:#31583d}
+.strategy-card p{margin:0;color:#607366;font-size:11px;line-height:1.55}
+.strategy-card.strategy-warning{border-color:#f0d7b3;background:linear-gradient(135deg,#fff8ed,#fffdf9)}
+.strategy-warning .strategy-mark{background:#fff0d7;color:#a26b22}.strategy-warning strong,.strategy-warning-text{color:#8a5d21!important}
+.evidence-strength{display:block;margin-top:3px;color:#538061;font-size:9px;font-weight:500;line-height:1.4}
+.checklist label{align-items:flex-start}.checklist label>span{flex:1}.compare-body .evidence-strength{font-size:8px}
+.history{position:relative;padding:9px 0 0 4px}
+.history-step{position:relative;display:grid;grid-template-columns:10px 1fr;gap:8px;padding:3px 0 12px}
+.history-step:not(:last-child)::before{content:"";position:absolute;left:3px;top:11px;bottom:-2px;width:1px;background:#dce8dd}
+.history-marker{position:relative;z-index:1;width:7px;height:7px;margin-top:4px;border:2px solid #5d9568;border-radius:50%;background:#fff}
+.history-step time{display:block;margin:0 0 4px;color:#89938b;font-size:9px;font-weight:600}
+.history-step p{margin:3px 0;color:#657168;font-size:9px;line-height:1.5;overflow-wrap:anywhere}
+.history-step p b{display:block;margin-bottom:2px;color:#405347;font-size:8px;text-transform:uppercase;letter-spacing:.05em}
+.history-step small{display:block;color:#48805a;font-size:8px;font-weight:600}
+.history-step ul{margin:4px 0 0;padding-left:14px}.history-step li{margin:3px 0;color:#7a857c;font-size:8px;line-height:1.45;overflow-wrap:anywhere}
+.history-note{margin:0 0 8px;padding:7px 8px;border-radius:6px;background:#f7f8f6;color:#7d877f;font-size:8px;line-height:1.45}
+.history button{border:0;padding:0;background:transparent;color:#48805a;font-size:9px;text-decoration:underline;cursor:pointer}
+.strategy-card p,.why-card p{overflow-wrap:anywhere}
+@media(max-width:720px){.strategy-card{padding:11px}.strategy-card p{font-size:10px}}

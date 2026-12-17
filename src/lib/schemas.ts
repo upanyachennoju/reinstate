@@ -14,5 +14,14 @@ export const poaSchema = z.object({
   citations: z.array(citationSchema),
 });
 export const appealRequestSchema = z.object({ seller: z.string(), noticeText: z.string().min(1), memory: z.boolean() });
-export const outcomeRequestSchema = z.object({ seller: z.string(), violationType: violationTypeSchema, poa: poaSchema, result: z.enum(["reinstated", "rejected"]), reason: z.string() });
+export const outcomeRequestSchema = z.object({
+  seller: z.string(),
+  asin: z.string().regex(/^B0[A-Z0-9]{8}$/i),
+  violationType: violationTypeSchema,
+  poa: poaSchema,
+  result: z.enum(["reinstated", "rejected"]),
+  reason: z.string(),
+  style: z.enum(["generic_template", "structured_poa"]),
+  attachedEvidence: z.array(z.string()),
+});
 export const memoryRequestSchema = z.object({ seller: z.string().min(1) });

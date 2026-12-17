@@ -1,11 +1,14 @@
 import { z } from "zod";
 
 const MODELS = ["openai/gpt-oss-20b", "qwen/qwen3.8-27b"] as const;
+const GROQ_REQUEST_TIMEOUT_MS = 12_000;
 type Message = { role: "system" | "user" | "assistant"; content: string };
-const MAX_429_RETRIES = 3;
+const MAX_429_RETRIES = 1;
+const MAX_INLINE_429_WAIT_MS = 2_000;
 
 class GroqRateLimitError extends Error {
   statusCode = 429;
+  retryAfter: string | null = null;
 }
 
 const wait = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
@@ -48,14 +51,19 @@ async function requestCompletion(messages: Message[], preferredModel: typeof MOD
           method: "POST",
           headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
           body: JSON.stringify({ model, messages, temperature: 0.2, response_format: { type: "json_object" } }),
+          signal: AbortSignal.timeout(GROQ_REQUEST_TIMEOUT_MS),
         });
         if (response.status === 429) {
           const detail = await errorDetail(response);
-          if (retry < MAX_429_RETRIES) {
-            await wait(retryAfterDelay(response.headers.get("retry-after")) ?? 500 * 2 ** retry);
+          const retryDelay = retryAfterDelay(response.headers.get("retry-after")) ?? 500 * 2 ** retry;
+          if (retry < MAX_429_RETRIES && retryDelay <= MAX_INLINE_429_WAIT_MS) {
+            await wait(retryDelay);
             continue;
           }
-          throw new GroqRateLimitError(`Groq ${model} request was rate limited (429) after ${MAX_429_RETRIES} retries.${detail ? ` ${detail}` : ""}`);
+          const rateLimitError = new GroqRateLimitError(`Groq ${model} request was rate limited (429).${detail ? ` ${detail}` : ""}`);
+          rateLimitError.retryAfter = response.headers.get("retry-after");
+          lastError = rateLimitError;
+          break;
         }
         if (!response.ok) throw new Error(`Groq ${model} request failed (${response.status}).${await errorDetail(response)}`);
         const payload = await response.json();
@@ -63,7 +71,6 @@ async function requestCompletion(messages: Message[], preferredModel: typeof MOD
         if (typeof content !== "string") throw new Error(`Groq ${model} returned no message content.`);
         return content;
       } catch (error) {
-        if (error instanceof GroqRateLimitError) throw error;
         lastError = error;
         break;
       }

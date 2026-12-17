@@ -1,5 +1,0 @@
-{
-  "/api/memory/route": "app/api/memory/route.js",
-  "/api/appeal/route": "app/api/appeal/route.js",
-  "/page": "app/page.js"
-}

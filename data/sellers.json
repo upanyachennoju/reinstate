@@ -1,0 +1,53 @@
+[
+  {
+    "id": "krishna-electronics",
+    "name": "Krishna Electronics",
+    "bank": "seller-krishna-electronics",
+    "city": "Hyderabad",
+    "category": "Mobile and computer accessories",
+    "since": "2021",
+    "evidence_on_file": [
+      "supplier_invoice",
+      "gst_invoice",
+      "qc_photos",
+      "fnsku_audit_trail",
+      "authorization_letter",
+      "complainant_retraction",
+      "bis_test_report"
+    ]
+  },
+  {
+    "id": "sundari-textiles",
+    "name": "Sundari Textiles",
+    "bank": "seller-sundari-textiles",
+    "city": "Surat",
+    "category": "Sarees, dupattas and home textiles",
+    "since": "2020",
+    "evidence_on_file": [
+      "supplier_invoice",
+      "gst_invoice",
+      "qc_photos",
+      "fnsku_audit_trail",
+      "authorization_letter",
+      "complainant_retraction",
+      "mill_certificate"
+    ]
+  },
+  {
+    "id": "metrohome-goods",
+    "name": "MetroHome Goods",
+    "bank": "seller-metrohome",
+    "city": "Bengaluru",
+    "category": "Kitchen and home appliances",
+    "since": "2022",
+    "evidence_on_file": [
+      "supplier_invoice",
+      "gst_invoice",
+      "qc_photos",
+      "fnsku_audit_trail",
+      "authorization_letter",
+      "complainant_retraction",
+      "bis_test_report"
+    ]
+  }
+]

@@ -1,0 +1,42 @@
+{
+  "overall": {
+    "reinstated": 16,
+    "total": 36,
+    "win_rate": 44.4
+  },
+  "by_type": {
+    "used_as_new": {
+      "reinstated": 9,
+      "total": 18,
+      "win_rate": 50.0
+    },
+    "ip_complaint": {
+      "reinstated": 7,
+      "total": 18,
+      "win_rate": 38.9
+    }
+  },
+  "by_style": {
+    "template": {
+      "reinstated": 1,
+      "total": 14,
+      "win_rate": 7.1
+    },
+    "structured": {
+      "reinstated": 15,
+      "total": 22,
+      "win_rate": 68.2
+    }
+  },
+  "used_as_new_qc_only_before_oct": {
+    "reinstated": 3,
+    "total": 3,
+    "win_rate": 100.0
+  },
+  "used_as_new_qc_only_oct_onward": {
+    "reinstated": 0,
+    "total": 2,
+    "win_rate": 0.0
+  },
+  "note": "All data is synthetic. inauthentic has zero seeded history by design."
+}

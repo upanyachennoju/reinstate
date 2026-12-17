@@ -1,0 +1,34 @@
+{
+  "round_1": {
+    "notice_id": "n-01",
+    "seller": "krishna-electronics",
+    "expected_draft": "Generic POA that states there is no prior outcome for inauthentic item claims.",
+    "outcome_to_click": {
+      "result": "rejected",
+      "reason": "No dated supplier invoice and a generic root cause.",
+      "evidence_attached": [],
+      "poa_style": "template"
+    }
+  },
+  "round_2": {
+    "notice_id": "n-02",
+    "seller": "sundari-textiles",
+    "expected_draft": "Structured POA citing the Round 1 rejection and adjacent-type patterns; checklist with dated supplier invoice, GST invoice, QC photos, FNSKU audit trail.",
+    "outcome_to_click": {
+      "result": "reinstated",
+      "reason": "Specific root cause with dated supplier invoice and process fix.",
+      "evidence_attached": [
+        "supplier_invoice",
+        "qc_photos",
+        "fnsku_audit_trail"
+      ],
+      "poa_style": "structured"
+    }
+  },
+  "optional_round_3": {
+    "notice_id": "n-03",
+    "seller": "metrohome-goods",
+    "expected_draft": "Warn that inauthentic claims now have 1 rejection and 1 reinstatement; recommend structured POA with invoice."
+  },
+  "note": "Only use evidence in each seller's evidence_on_file."
+}

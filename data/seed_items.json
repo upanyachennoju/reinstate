@@ -1,0 +1,590 @@
+[
+  {
+    "bank": "seller-krishna-electronics",
+    "content": "Krishna Electronics is an Amazon seller based in Hyderabad selling mobile and computer accessories since 2021. Evidence this seller has on file: supplier_invoice, gst_invoice, qc_photos, fnsku_audit_trail, authorization_letter, complainant_retraction, bis_test_report. The seller can only cite evidence from this list.",
+    "context": "type=seller_profile; evidence_on_file=supplier_invoice+gst_invoice+qc_photos+fnsku_audit_trail+authorization_letter+complainant_retraction+bis_test_report",
+    "timestamp": "2026-01-01T09:00:00Z",
+    "source_id": "profile-krishna-electronics"
+  },
+  {
+    "bank": "seller-metrohome",
+    "content": "MetroHome Goods is an Amazon seller based in Bengaluru selling kitchen and home appliances since 2022. Evidence this seller has on file: supplier_invoice, gst_invoice, qc_photos, fnsku_audit_trail, authorization_letter, complainant_retraction, bis_test_report. The seller can only cite evidence from this list.",
+    "context": "type=seller_profile; evidence_on_file=supplier_invoice+gst_invoice+qc_photos+fnsku_audit_trail+authorization_letter+complainant_retraction+bis_test_report",
+    "timestamp": "2026-01-01T09:00:00Z",
+    "source_id": "profile-metrohome-goods"
+  },
+  {
+    "bank": "seller-sundari-textiles",
+    "content": "Sundari Textiles is an Amazon seller based in Surat selling sarees, dupattas and home textiles since 2020. Evidence this seller has on file: supplier_invoice, gst_invoice, qc_photos, fnsku_audit_trail, authorization_letter, complainant_retraction, mill_certificate. The seller can only cite evidence from this list.",
+    "context": "type=seller_profile; evidence_on_file=supplier_invoice+gst_invoice+qc_photos+fnsku_audit_trail+authorization_letter+complainant_retraction+mill_certificate",
+    "timestamp": "2026-01-01T09:00:00Z",
+    "source_id": "profile-sundari-textiles"
+  },
+  {
+    "bank": "seller-krishna-electronics",
+    "content": "Krishna Electronics: used-sold-as-new complaint on ASIN B0B78A76B8 (VoltEdge 65W GaN Fast Charger). POA attempt 1 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 9 days. Reason: Generic apology with no root cause and no evidence.",
+    "context": "type=used_as_new; attempt=1; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-01-14T09:00:00Z",
+    "source_id": "ap-001"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Krishna Electronics: used-sold-as-new complaint on ASIN B0B78A76B8 (VoltEdge 65W GaN Fast Charger). POA attempt 1 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 9 days. Reason: Generic apology with no root cause and no evidence.",
+    "context": "type=used_as_new; attempt=1; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-01-14T09:00:00Z",
+    "source_id": "ap-001-lessons"
+  },
+  {
+    "bank": "seller-sundari-textiles",
+    "content": "Sundari Textiles: intellectual property complaint on ASIN B0D0C764E2 (Indigo Weave Cushion Covers). POA attempt 1 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 9 days. Reason: Generic reply; no evidence.",
+    "context": "type=ip_complaint; attempt=1; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-01-22T09:00:00Z",
+    "source_id": "ap-025"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Sundari Textiles: intellectual property complaint on ASIN B0D0C764E2 (Indigo Weave Cushion Covers). POA attempt 1 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 9 days. Reason: Generic reply; no evidence.",
+    "context": "type=ip_complaint; attempt=1; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-01-22T09:00:00Z",
+    "source_id": "ap-025-lessons"
+  },
+  {
+    "bank": "seller-krishna-electronics",
+    "content": "Krishna Electronics: used-sold-as-new complaint on ASIN B0B78A76B8 (VoltEdge 65W GaN Fast Charger). POA attempt 2 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 7 days. Reason: Resubmitted the same template; reviewer cited no new information.",
+    "context": "type=used_as_new; attempt=2; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-01-30T09:00:00Z",
+    "source_id": "ap-002"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Krishna Electronics: used-sold-as-new complaint on ASIN B0B78A76B8 (VoltEdge 65W GaN Fast Charger). POA attempt 2 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 7 days. Reason: Resubmitted the same template; reviewer cited no new information.",
+    "context": "type=used_as_new; attempt=2; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-01-30T09:00:00Z",
+    "source_id": "ap-002-lessons"
+  },
+  {
+    "bank": "seller-sundari-textiles",
+    "content": "Sundari Textiles: used-sold-as-new complaint on ASIN B00F48B4E6 (Kanchi Silk Blend Saree). POA attempt 1 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 10 days. Reason: Generic apology; no root cause or evidence.",
+    "context": "type=used_as_new; attempt=1; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-02-04T09:00:00Z",
+    "source_id": "ap-009"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Sundari Textiles: used-sold-as-new complaint on ASIN B00F48B4E6 (Kanchi Silk Blend Saree). POA attempt 1 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 10 days. Reason: Generic apology; no root cause or evidence.",
+    "context": "type=used_as_new; attempt=1; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-02-04T09:00:00Z",
+    "source_id": "ap-009-lessons"
+  },
+  {
+    "bank": "seller-sundari-textiles",
+    "content": "Sundari Textiles: intellectual property complaint on ASIN B0D0C764E2 (Indigo Weave Cushion Covers). POA attempt 2 was a structured POA with dated supplier invoice; root cause: Design copied by a third-party supplier. Outcome: rejected after 8 days. Reason: Invoice alone was not enough for an IP complaint.",
+    "context": "type=ip_complaint; attempt=2; result=rejected; style=structured; evidence=supplier_invoice",
+    "timestamp": "2026-02-09T09:00:00Z",
+    "source_id": "ap-026"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Sundari Textiles: intellectual property complaint on ASIN B0D0C764E2 (Indigo Weave Cushion Covers). POA attempt 2 was a structured POA with dated supplier invoice; root cause: Design copied by a third-party supplier. Outcome: rejected after 8 days. Reason: Invoice alone was not enough for an IP complaint.",
+    "context": "type=ip_complaint; attempt=2; result=rejected; style=structured; evidence=supplier_invoice",
+    "timestamp": "2026-02-09T09:00:00Z",
+    "source_id": "ap-026-lessons"
+  },
+  {
+    "bank": "seller-krishna-electronics",
+    "content": "Krishna Electronics: used-sold-as-new complaint on ASIN B0B78A76B8 (VoltEdge 65W GaN Fast Charger). POA attempt 3 was a structured POA with warehouse QC photos + FNSKU audit trail; root cause: Customer returns were re-listed as new without a condition check. Outcome: reinstated after 5 days. Reason: Specific root cause, warehouse QC photos and an FNSKU audit trail satisfied the reviewer.",
+    "context": "type=used_as_new; attempt=3; result=reinstated; style=structured; evidence=qc_photos+fnsku_audit_trail",
+    "timestamp": "2026-02-12T09:00:00Z",
+    "source_id": "ap-003"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Krishna Electronics: used-sold-as-new complaint on ASIN B0B78A76B8 (VoltEdge 65W GaN Fast Charger). POA attempt 3 was a structured POA with warehouse QC photos + FNSKU audit trail; root cause: Customer returns were re-listed as new without a condition check. Outcome: reinstated after 5 days. Reason: Specific root cause, warehouse QC photos and an FNSKU audit trail satisfied the reviewer.",
+    "context": "type=used_as_new; attempt=3; result=reinstated; style=structured; evidence=qc_photos+fnsku_audit_trail",
+    "timestamp": "2026-02-12T09:00:00Z",
+    "source_id": "ap-003-lessons"
+  },
+  {
+    "bank": "seller-krishna-electronics",
+    "content": "Krishna Electronics: intellectual property complaint on ASIN B0A09EC5B4 (Nordik Wireless Charging Pad). POA attempt 1 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 9 days. Reason: Generic reply; no evidence of the right to sell.",
+    "context": "type=ip_complaint; attempt=1; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-02-20T09:00:00Z",
+    "source_id": "ap-019"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Krishna Electronics: intellectual property complaint on ASIN B0A09EC5B4 (Nordik Wireless Charging Pad). POA attempt 1 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 9 days. Reason: Generic reply; no evidence of the right to sell.",
+    "context": "type=ip_complaint; attempt=1; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-02-20T09:00:00Z",
+    "source_id": "ap-019-lessons"
+  },
+  {
+    "bank": "seller-sundari-textiles",
+    "content": "Sundari Textiles: intellectual property complaint on ASIN B0D0C764E2 (Indigo Weave Cushion Covers). POA attempt 3 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 6 days. Reason: Third appeal reused a template; the ASIN was permanently removed.",
+    "context": "type=ip_complaint; attempt=3; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-02-26T09:00:00Z",
+    "source_id": "ap-027"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Sundari Textiles: intellectual property complaint on ASIN B0D0C764E2 (Indigo Weave Cushion Covers). POA attempt 3 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 6 days. Reason: Third appeal reused a template; the ASIN was permanently removed.",
+    "context": "type=ip_complaint; attempt=3; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-02-26T09:00:00Z",
+    "source_id": "ap-027-lessons"
+  },
+  {
+    "bank": "seller-krishna-electronics",
+    "content": "Krishna Electronics: intellectual property complaint on ASIN B0A09EC5B4 (Nordik Wireless Charging Pad). POA attempt 2 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 8 days. Reason: Same template resubmitted; rejected.",
+    "context": "type=ip_complaint; attempt=2; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-03-06T09:00:00Z",
+    "source_id": "ap-020"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Krishna Electronics: intellectual property complaint on ASIN B0A09EC5B4 (Nordik Wireless Charging Pad). POA attempt 2 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 8 days. Reason: Same template resubmitted; rejected.",
+    "context": "type=ip_complaint; attempt=2; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-03-06T09:00:00Z",
+    "source_id": "ap-020-lessons"
+  },
+  {
+    "bank": "seller-krishna-electronics",
+    "content": "Krishna Electronics: used-sold-as-new complaint on ASIN B03A235F2E (StreamPod Bluetooth Earbuds). POA attempt 1 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 8 days. Reason: Template appeal with no corrective actions specific to the ASIN.",
+    "context": "type=used_as_new; attempt=1; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-03-09T09:00:00Z",
+    "source_id": "ap-005"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Krishna Electronics: used-sold-as-new complaint on ASIN B03A235F2E (StreamPod Bluetooth Earbuds). POA attempt 1 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 8 days. Reason: Template appeal with no corrective actions specific to the ASIN.",
+    "context": "type=used_as_new; attempt=1; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-03-09T09:00:00Z",
+    "source_id": "ap-005-lessons"
+  },
+  {
+    "bank": "seller-metrohome",
+    "content": "MetroHome Goods: used-sold-as-new complaint on ASIN B0466B3DA6 (SteelCraft 5L Pressure Cooker). POA attempt 1 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 8 days. Reason: Generic apology with no corrective actions.",
+    "context": "type=used_as_new; attempt=1; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-03-18T09:00:00Z",
+    "source_id": "ap-015"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "MetroHome Goods: used-sold-as-new complaint on ASIN B0466B3DA6 (SteelCraft 5L Pressure Cooker). POA attempt 1 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 8 days. Reason: Generic apology with no corrective actions.",
+    "context": "type=used_as_new; attempt=1; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-03-18T09:00:00Z",
+    "source_id": "ap-015-lessons"
+  },
+  {
+    "bank": "seller-krishna-electronics",
+    "content": "Krishna Electronics: intellectual property complaint on ASIN B0A09EC5B4 (Nordik Wireless Charging Pad). POA attempt 3 was a structured POA with dated supplier invoice + complainant retraction; root cause: Listing text used the brand name without a distribution agreement. Outcome: reinstated after 10 days. Reason: Complainant retraction plus supplier invoice reinstated the listing.",
+    "context": "type=ip_complaint; attempt=3; result=reinstated; style=structured; evidence=supplier_invoice+complainant_retraction",
+    "timestamp": "2026-03-25T09:00:00Z",
+    "source_id": "ap-021"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Krishna Electronics: intellectual property complaint on ASIN B0A09EC5B4 (Nordik Wireless Charging Pad). POA attempt 3 was a structured POA with dated supplier invoice + complainant retraction; root cause: Listing text used the brand name without a distribution agreement. Outcome: reinstated after 10 days. Reason: Complainant retraction plus supplier invoice reinstated the listing.",
+    "context": "type=ip_complaint; attempt=3; result=reinstated; style=structured; evidence=supplier_invoice+complainant_retraction",
+    "timestamp": "2026-03-25T09:00:00Z",
+    "source_id": "ap-021-lessons"
+  },
+  {
+    "bank": "seller-metrohome",
+    "content": "MetroHome Goods: intellectual property complaint on ASIN B0A79C1056 (Prestora Mixer Grinder 750W). POA attempt 1 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 9 days. Reason: Template reply rejected.",
+    "context": "type=ip_complaint; attempt=1; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-03-30T09:00:00Z",
+    "source_id": "ap-030"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "MetroHome Goods: intellectual property complaint on ASIN B0A79C1056 (Prestora Mixer Grinder 750W). POA attempt 1 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 9 days. Reason: Template reply rejected.",
+    "context": "type=ip_complaint; attempt=1; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-03-30T09:00:00Z",
+    "source_id": "ap-030-lessons"
+  },
+  {
+    "bank": "seller-metrohome",
+    "content": "MetroHome Goods: used-sold-as-new complaint on ASIN B08E8138FF (AquaPure Steel Bottle 1L). POA attempt 1 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: reinstated after 11 days. Reason: Reinstated after a long wait; reviewer noted a single low-severity complaint. Treated as an outlier.",
+    "context": "type=used_as_new; attempt=1; result=reinstated; style=template; evidence=none",
+    "timestamp": "2026-04-02T09:00:00Z",
+    "source_id": "ap-016"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "MetroHome Goods: used-sold-as-new complaint on ASIN B08E8138FF (AquaPure Steel Bottle 1L). POA attempt 1 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: reinstated after 11 days. Reason: Reinstated after a long wait; reviewer noted a single low-severity complaint. Treated as an outlier.",
+    "context": "type=used_as_new; attempt=1; result=reinstated; style=template; evidence=none",
+    "timestamp": "2026-04-02T09:00:00Z",
+    "source_id": "ap-016-lessons"
+  },
+  {
+    "bank": "seller-sundari-textiles",
+    "content": "Sundari Textiles: used-sold-as-new complaint on ASIN B0F2237A2C (Jaipur Block Print Bedsheet Set). POA attempt 1 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 9 days. Reason: Template appeal rejected without detail.",
+    "context": "type=used_as_new; attempt=1; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-04-22T09:00:00Z",
+    "source_id": "ap-011"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Sundari Textiles: used-sold-as-new complaint on ASIN B0F2237A2C (Jaipur Block Print Bedsheet Set). POA attempt 1 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 9 days. Reason: Template appeal rejected without detail.",
+    "context": "type=used_as_new; attempt=1; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-04-22T09:00:00Z",
+    "source_id": "ap-011-lessons"
+  },
+  {
+    "bank": "seller-sundari-textiles",
+    "content": "Sundari Textiles: used-sold-as-new complaint on ASIN B0F2237A2C (Jaipur Block Print Bedsheet Set). POA attempt 2 was a structured POA with dated supplier invoice; root cause: Unchecked returns restocked as new. Outcome: rejected after 8 days. Reason: Supplier invoice proves sourcing but gives no evidence of the item's condition.",
+    "context": "type=used_as_new; attempt=2; result=rejected; style=structured; evidence=supplier_invoice",
+    "timestamp": "2026-05-06T09:00:00Z",
+    "source_id": "ap-012"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Sundari Textiles: used-sold-as-new complaint on ASIN B0F2237A2C (Jaipur Block Print Bedsheet Set). POA attempt 2 was a structured POA with dated supplier invoice; root cause: Unchecked returns restocked as new. Outcome: rejected after 8 days. Reason: Supplier invoice proves sourcing but gives no evidence of the item's condition.",
+    "context": "type=used_as_new; attempt=2; result=rejected; style=structured; evidence=supplier_invoice",
+    "timestamp": "2026-05-06T09:00:00Z",
+    "source_id": "ap-012-lessons"
+  },
+  {
+    "bank": "seller-sundari-textiles",
+    "content": "Sundari Textiles: used-sold-as-new complaint on ASIN B0F2237A2C (Jaipur Block Print Bedsheet Set). POA attempt 3 was a structured POA with warehouse QC photos + FNSKU audit trail; root cause: Unchecked returns restocked as new. Outcome: reinstated after 7 days. Reason: After two rejections, a structured POA with QC photos and an FNSKU audit trail was accepted.",
+    "context": "type=used_as_new; attempt=3; result=reinstated; style=structured; evidence=qc_photos+fnsku_audit_trail",
+    "timestamp": "2026-05-21T09:00:00Z",
+    "source_id": "ap-013"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Sundari Textiles: used-sold-as-new complaint on ASIN B0F2237A2C (Jaipur Block Print Bedsheet Set). POA attempt 3 was a structured POA with warehouse QC photos + FNSKU audit trail; root cause: Unchecked returns restocked as new. Outcome: reinstated after 7 days. Reason: After two rejections, a structured POA with QC photos and an FNSKU audit trail was accepted.",
+    "context": "type=used_as_new; attempt=3; result=reinstated; style=structured; evidence=qc_photos+fnsku_audit_trail",
+    "timestamp": "2026-05-21T09:00:00Z",
+    "source_id": "ap-013-lessons"
+  },
+  {
+    "bank": "seller-sundari-textiles",
+    "content": "Sundari Textiles: intellectual property complaint on ASIN B0D18B41A9 (Ikat Table Runner). POA attempt 1 was a structured POA with dated supplier invoice + complainant retraction; root cause: Product photos reused from a competitor listing. Outcome: reinstated after 6 days. Reason: Complainant retraction plus supplier invoice reinstated the listing.",
+    "context": "type=ip_complaint; attempt=1; result=reinstated; style=structured; evidence=supplier_invoice+complainant_retraction",
+    "timestamp": "2026-06-02T09:00:00Z",
+    "source_id": "ap-028"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Sundari Textiles: intellectual property complaint on ASIN B0D18B41A9 (Ikat Table Runner). POA attempt 1 was a structured POA with dated supplier invoice + complainant retraction; root cause: Product photos reused from a competitor listing. Outcome: reinstated after 6 days. Reason: Complainant retraction plus supplier invoice reinstated the listing.",
+    "context": "type=ip_complaint; attempt=1; result=reinstated; style=structured; evidence=supplier_invoice+complainant_retraction",
+    "timestamp": "2026-06-02T09:00:00Z",
+    "source_id": "ap-028-lessons"
+  },
+  {
+    "bank": "seller-krishna-electronics",
+    "content": "Krishna Electronics: used-sold-as-new complaint on ASIN B00A3F4C71 (Zenbyte 20000mAh Power Bank). POA attempt 1 was a structured POA with warehouse QC photos; root cause: Open-box units mixed into a new-stock shipment. Outcome: reinstated after 4 days. Reason: Structured POA with dated QC photos was accepted.",
+    "context": "type=used_as_new; attempt=1; result=reinstated; style=structured; evidence=qc_photos",
+    "timestamp": "2026-06-03T09:00:00Z",
+    "source_id": "ap-004"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Krishna Electronics: used-sold-as-new complaint on ASIN B00A3F4C71 (Zenbyte 20000mAh Power Bank). POA attempt 1 was a structured POA with warehouse QC photos; root cause: Open-box units mixed into a new-stock shipment. Outcome: reinstated after 4 days. Reason: Structured POA with dated QC photos was accepted.",
+    "context": "type=used_as_new; attempt=1; result=reinstated; style=structured; evidence=qc_photos",
+    "timestamp": "2026-06-03T09:00:00Z",
+    "source_id": "ap-004-lessons"
+  },
+  {
+    "bank": "seller-sundari-textiles",
+    "content": "Sundari Textiles: used-sold-as-new complaint on ASIN B0F4DC2F24 (Banarasi Cotton Dupatta). POA attempt 1 was a structured POA with warehouse QC photos; root cause: Folded display pieces from a returns lot shipped as new. Outcome: reinstated after 4 days. Reason: Specific root cause with dated QC photos was accepted.",
+    "context": "type=used_as_new; attempt=1; result=reinstated; style=structured; evidence=qc_photos",
+    "timestamp": "2026-06-17T09:00:00Z",
+    "source_id": "ap-010"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Sundari Textiles: used-sold-as-new complaint on ASIN B0F4DC2F24 (Banarasi Cotton Dupatta). POA attempt 1 was a structured POA with warehouse QC photos; root cause: Folded display pieces from a returns lot shipped as new. Outcome: reinstated after 4 days. Reason: Specific root cause with dated QC photos was accepted.",
+    "context": "type=used_as_new; attempt=1; result=reinstated; style=structured; evidence=qc_photos",
+    "timestamp": "2026-06-17T09:00:00Z",
+    "source_id": "ap-010-lessons"
+  },
+  {
+    "bank": "seller-metrohome",
+    "content": "MetroHome Goods: intellectual property complaint on ASIN B05278D7A7 (Lumina LED Bulb 9W Pack of 4). POA attempt 1 was a structured POA with dated supplier invoice; root cause: Bulbs sourced through a parallel importer. Outcome: rejected after 7 days. Reason: Invoice alone rejected; reviewer asked for proof of the right to sell.",
+    "context": "type=ip_complaint; attempt=1; result=rejected; style=structured; evidence=supplier_invoice",
+    "timestamp": "2026-06-24T09:00:00Z",
+    "source_id": "ap-031"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "MetroHome Goods: intellectual property complaint on ASIN B05278D7A7 (Lumina LED Bulb 9W Pack of 4). POA attempt 1 was a structured POA with dated supplier invoice; root cause: Bulbs sourced through a parallel importer. Outcome: rejected after 7 days. Reason: Invoice alone rejected; reviewer asked for proof of the right to sell.",
+    "context": "type=ip_complaint; attempt=1; result=rejected; style=structured; evidence=supplier_invoice",
+    "timestamp": "2026-06-24T09:00:00Z",
+    "source_id": "ap-031-lessons"
+  },
+  {
+    "bank": "seller-metrohome",
+    "content": "MetroHome Goods: used-sold-as-new complaint on ASIN B0F55354B7 (ChefMate Non-stick Tawa). POA attempt 1 was a structured POA with warehouse QC photos + FNSKU audit trail; root cause: Returned units restocked without inspection. Outcome: reinstated after 3 days. Reason: QC photos plus FNSKU audit trail accepted in three days.",
+    "context": "type=used_as_new; attempt=1; result=reinstated; style=structured; evidence=qc_photos+fnsku_audit_trail",
+    "timestamp": "2026-07-07T09:00:00Z",
+    "source_id": "ap-017"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "MetroHome Goods: used-sold-as-new complaint on ASIN B0F55354B7 (ChefMate Non-stick Tawa). POA attempt 1 was a structured POA with warehouse QC photos + FNSKU audit trail; root cause: Returned units restocked without inspection. Outcome: reinstated after 3 days. Reason: QC photos plus FNSKU audit trail accepted in three days.",
+    "context": "type=used_as_new; attempt=1; result=reinstated; style=structured; evidence=qc_photos+fnsku_audit_trail",
+    "timestamp": "2026-07-07T09:00:00Z",
+    "source_id": "ap-017-lessons"
+  },
+  {
+    "bank": "seller-metrohome",
+    "content": "MetroHome Goods: intellectual property complaint on ASIN B05278D7A7 (Lumina LED Bulb 9W Pack of 4). POA attempt 2 was a structured POA with dated supplier invoice + complainant retraction; root cause: Bulbs sourced through a parallel importer. Outcome: reinstated after 9 days. Reason: Complainant retraction plus invoice reinstated the listing.",
+    "context": "type=ip_complaint; attempt=2; result=reinstated; style=structured; evidence=supplier_invoice+complainant_retraction",
+    "timestamp": "2026-07-10T09:00:00Z",
+    "source_id": "ap-032"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "MetroHome Goods: intellectual property complaint on ASIN B05278D7A7 (Lumina LED Bulb 9W Pack of 4). POA attempt 2 was a structured POA with dated supplier invoice + complainant retraction; root cause: Bulbs sourced through a parallel importer. Outcome: reinstated after 9 days. Reason: Complainant retraction plus invoice reinstated the listing.",
+    "context": "type=ip_complaint; attempt=2; result=reinstated; style=structured; evidence=supplier_invoice+complainant_retraction",
+    "timestamp": "2026-07-10T09:00:00Z",
+    "source_id": "ap-032-lessons"
+  },
+  {
+    "bank": "seller-krishna-electronics",
+    "content": "Krishna Electronics: intellectual property complaint on ASIN B06A0A974D (PixelGrip Phone Gimbal). POA attempt 1 was a structured POA with dated supplier invoice; root cause: Supplier sold units from an unauthorized channel. Outcome: rejected after 7 days. Reason: Invoice alone does not establish the right to sell the brand.",
+    "context": "type=ip_complaint; attempt=1; result=rejected; style=structured; evidence=supplier_invoice",
+    "timestamp": "2026-07-14T09:00:00Z",
+    "source_id": "ap-022"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Krishna Electronics: intellectual property complaint on ASIN B06A0A974D (PixelGrip Phone Gimbal). POA attempt 1 was a structured POA with dated supplier invoice; root cause: Supplier sold units from an unauthorized channel. Outcome: rejected after 7 days. Reason: Invoice alone does not establish the right to sell the brand.",
+    "context": "type=ip_complaint; attempt=1; result=rejected; style=structured; evidence=supplier_invoice",
+    "timestamp": "2026-07-14T09:00:00Z",
+    "source_id": "ap-022-lessons"
+  },
+  {
+    "bank": "seller-krishna-electronics",
+    "content": "Krishna Electronics: intellectual property complaint on ASIN B06A0A974D (PixelGrip Phone Gimbal). POA attempt 2 was a structured POA with dated supplier invoice + authorization letter from the rights owner; root cause: Supplier sold units from an unauthorized channel. Outcome: reinstated after 8 days. Reason: Authorization letter from the rights owner plus invoice accepted.",
+    "context": "type=ip_complaint; attempt=2; result=reinstated; style=structured; evidence=supplier_invoice+authorization_letter",
+    "timestamp": "2026-07-29T09:00:00Z",
+    "source_id": "ap-023"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Krishna Electronics: intellectual property complaint on ASIN B06A0A974D (PixelGrip Phone Gimbal). POA attempt 2 was a structured POA with dated supplier invoice + authorization letter from the rights owner; root cause: Supplier sold units from an unauthorized channel. Outcome: reinstated after 8 days. Reason: Authorization letter from the rights owner plus invoice accepted.",
+    "context": "type=ip_complaint; attempt=2; result=reinstated; style=structured; evidence=supplier_invoice+authorization_letter",
+    "timestamp": "2026-07-29T09:00:00Z",
+    "source_id": "ap-023-lessons"
+  },
+  {
+    "bank": "seller-metrohome",
+    "content": "MetroHome Goods: used-sold-as-new complaint on ASIN B0B6A2850D (CoolBreeze Table Fan). POA attempt 1 was a structured POA with warehouse QC photos; root cause: Display units shipped as new. Outcome: reinstated after 3 days. Reason: Dated QC photos accepted at the time.",
+    "context": "type=used_as_new; attempt=1; result=reinstated; style=structured; evidence=qc_photos",
+    "timestamp": "2026-08-05T09:00:00Z",
+    "source_id": "ap-018"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "MetroHome Goods: used-sold-as-new complaint on ASIN B0B6A2850D (CoolBreeze Table Fan). POA attempt 1 was a structured POA with warehouse QC photos; root cause: Display units shipped as new. Outcome: reinstated after 3 days. Reason: Dated QC photos accepted at the time.",
+    "context": "type=used_as_new; attempt=1; result=reinstated; style=structured; evidence=qc_photos",
+    "timestamp": "2026-08-05T09:00:00Z",
+    "source_id": "ap-018-lessons"
+  },
+  {
+    "bank": "seller-krishna-electronics",
+    "content": "Krishna Electronics: used-sold-as-new complaint on ASIN B0F40ECB2C (TuffLink USB-C Cable 2m). POA attempt 1 was a structured POA with warehouse QC photos + FNSKU audit trail; root cause: Returned units were restocked without inspection. Outcome: reinstated after 3 days. Reason: QC photos plus FNSKU audit trail accepted within three days.",
+    "context": "type=used_as_new; attempt=1; result=reinstated; style=structured; evidence=qc_photos+fnsku_audit_trail",
+    "timestamp": "2026-08-11T09:00:00Z",
+    "source_id": "ap-006"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Krishna Electronics: used-sold-as-new complaint on ASIN B0F40ECB2C (TuffLink USB-C Cable 2m). POA attempt 1 was a structured POA with warehouse QC photos + FNSKU audit trail; root cause: Returned units were restocked without inspection. Outcome: reinstated after 3 days. Reason: QC photos plus FNSKU audit trail accepted within three days.",
+    "context": "type=used_as_new; attempt=1; result=reinstated; style=structured; evidence=qc_photos+fnsku_audit_trail",
+    "timestamp": "2026-08-11T09:00:00Z",
+    "source_id": "ap-006-lessons"
+  },
+  {
+    "bank": "seller-krishna-electronics",
+    "content": "Krishna Electronics: intellectual property complaint on ASIN B09FFF4892 (Auralux Smart Speaker Stand). POA attempt 1 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 10 days. Reason: Template reply rejected.",
+    "context": "type=ip_complaint; attempt=1; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-09-08T09:00:00Z",
+    "source_id": "ap-024"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Krishna Electronics: intellectual property complaint on ASIN B09FFF4892 (Auralux Smart Speaker Stand). POA attempt 1 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 10 days. Reason: Template reply rejected.",
+    "context": "type=ip_complaint; attempt=1; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-09-08T09:00:00Z",
+    "source_id": "ap-024-lessons"
+  },
+  {
+    "bank": "seller-sundari-textiles",
+    "content": "Sundari Textiles: intellectual property complaint on ASIN B0A32F4988 (Chanderi Kurta Fabric). POA attempt 1 was a structured POA with dated supplier invoice + authorization letter from the rights owner; root cause: Fabric design licensed only for another region. Outcome: reinstated after 7 days. Reason: Authorization letter plus invoice accepted.",
+    "context": "type=ip_complaint; attempt=1; result=reinstated; style=structured; evidence=supplier_invoice+authorization_letter",
+    "timestamp": "2026-09-15T09:00:00Z",
+    "source_id": "ap-029"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Sundari Textiles: intellectual property complaint on ASIN B0A32F4988 (Chanderi Kurta Fabric). POA attempt 1 was a structured POA with dated supplier invoice + authorization letter from the rights owner; root cause: Fabric design licensed only for another region. Outcome: reinstated after 7 days. Reason: Authorization letter plus invoice accepted.",
+    "context": "type=ip_complaint; attempt=1; result=reinstated; style=structured; evidence=supplier_invoice+authorization_letter",
+    "timestamp": "2026-09-15T09:00:00Z",
+    "source_id": "ap-029-lessons"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "For intellectual property complaints, a structured POA (root cause, corrective actions, preventive measures) with authorization letter from the rights owner + dated supplier invoice was reinstated 2 of 2 times between 2026-07-29 and 2026-09-15.",
+    "context": "type=ip_complaint; lesson=evidence_pattern; style=structured; evidence=authorization_letter+supplier_invoice; as_of=2026-09-30",
+    "timestamp": "2026-09-30T09:00:00Z",
+    "source_id": "lesson-01"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "For intellectual property complaints, a structured POA (root cause, corrective actions, preventive measures) with complainant retraction + dated supplier invoice was reinstated 3 of 3 times between 2026-03-25 and 2026-07-10.",
+    "context": "type=ip_complaint; lesson=evidence_pattern; style=structured; evidence=complainant_retraction+supplier_invoice; as_of=2026-09-30",
+    "timestamp": "2026-09-30T09:00:00Z",
+    "source_id": "lesson-02"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "For intellectual property complaints, a structured POA (root cause, corrective actions, preventive measures) with dated supplier invoice was reinstated 0 of 3 times between 2026-02-09 and 2026-07-14.",
+    "context": "type=ip_complaint; lesson=evidence_pattern; style=structured; evidence=supplier_invoice; as_of=2026-09-30",
+    "timestamp": "2026-09-30T09:00:00Z",
+    "source_id": "lesson-03"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "For intellectual property complaints, a generic template POA with no evidence was reinstated 0 of 6 times between 2026-01-22 and 2026-09-08.",
+    "context": "type=ip_complaint; lesson=evidence_pattern; style=template; evidence=none; as_of=2026-09-30",
+    "timestamp": "2026-09-30T09:00:00Z",
+    "source_id": "lesson-04"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "For used-sold-as-new complaints, a structured POA (root cause, corrective actions, preventive measures) with FNSKU audit trail + warehouse QC photos was reinstated 4 of 4 times between 2026-02-12 and 2026-08-11.",
+    "context": "type=used_as_new; lesson=evidence_pattern; style=structured; evidence=fnsku_audit_trail+qc_photos; as_of=2026-09-30",
+    "timestamp": "2026-09-30T09:00:00Z",
+    "source_id": "lesson-05"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "For used-sold-as-new complaints, a structured POA (root cause, corrective actions, preventive measures) with warehouse QC photos was reinstated 3 of 3 times between 2026-06-03 and 2026-08-05.",
+    "context": "type=used_as_new; lesson=evidence_pattern; style=structured; evidence=qc_photos; as_of=2026-09-30",
+    "timestamp": "2026-09-30T09:00:00Z",
+    "source_id": "lesson-06"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "For used-sold-as-new complaints, a generic template POA with no evidence was reinstated 1 of 7 times between 2026-01-14 and 2026-04-22.",
+    "context": "type=used_as_new; lesson=evidence_pattern; style=template; evidence=none; as_of=2026-09-30",
+    "timestamp": "2026-09-30T09:00:00Z",
+    "source_id": "lesson-07"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "After two rejected appeals on the same ASIN, a third attempt that switched from a template to a structured POA with new evidence was reinstated 3 of 3 times, while the one third attempt that reused a template failed and led to permanent ASIN removal. Escalate instead of resubmitting a template.",
+    "context": "type=all; lesson=escalation; as_of=2026-09-30",
+    "timestamp": "2026-09-30T09:00:00Z",
+    "source_id": "lesson-08"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Amazon's public Plan of Action structure is root cause, then corrective actions, then preventive measures. Appeals that named a specific, ASIN-level root cause outperformed apologies that named none.",
+    "context": "type=all; lesson=structure; as_of=2026-09-30",
+    "timestamp": "2026-09-30T09:00:00Z",
+    "source_id": "lesson-09"
+  },
+  {
+    "bank": "seller-metrohome",
+    "content": "MetroHome Goods: intellectual property complaint on ASIN B02013F438 (HomeNest Storage Box Set). POA attempt 1 was a structured POA with dated supplier invoice + authorization letter from the rights owner; root cause: Packaging used the brand logo without permission. Outcome: reinstated after 5 days. Reason: Authorization letter plus invoice accepted.",
+    "context": "type=ip_complaint; attempt=1; result=reinstated; style=structured; evidence=supplier_invoice+authorization_letter",
+    "timestamp": "2026-10-06T09:00:00Z",
+    "source_id": "ap-033"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "MetroHome Goods: intellectual property complaint on ASIN B02013F438 (HomeNest Storage Box Set). POA attempt 1 was a structured POA with dated supplier invoice + authorization letter from the rights owner; root cause: Packaging used the brand logo without permission. Outcome: reinstated after 5 days. Reason: Authorization letter plus invoice accepted.",
+    "context": "type=ip_complaint; attempt=1; result=reinstated; style=structured; evidence=supplier_invoice+authorization_letter",
+    "timestamp": "2026-10-06T09:00:00Z",
+    "source_id": "ap-033-lessons"
+  },
+  {
+    "bank": "seller-krishna-electronics",
+    "content": "Krishna Electronics: used-sold-as-new complaint on ASIN B073B96A41 (ClearView 4K HDMI Cable). POA attempt 1 was a structured POA with warehouse QC photos; root cause: Open-box units mixed into a new-stock shipment. Outcome: rejected after 6 days. Reason: Reviewer asked for an FNSKU audit trail; QC photos alone were no longer enough.",
+    "context": "type=used_as_new; attempt=1; result=rejected; style=structured; evidence=qc_photos",
+    "timestamp": "2026-10-20T09:00:00Z",
+    "source_id": "ap-007"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Krishna Electronics: used-sold-as-new complaint on ASIN B073B96A41 (ClearView 4K HDMI Cable). POA attempt 1 was a structured POA with warehouse QC photos; root cause: Open-box units mixed into a new-stock shipment. Outcome: rejected after 6 days. Reason: Reviewer asked for an FNSKU audit trail; QC photos alone were no longer enough.",
+    "context": "type=used_as_new; attempt=1; result=rejected; style=structured; evidence=qc_photos",
+    "timestamp": "2026-10-20T09:00:00Z",
+    "source_id": "ap-007-lessons"
+  },
+  {
+    "bank": "seller-metrohome",
+    "content": "MetroHome Goods: intellectual property complaint on ASIN B0E970C48F (KleenMax Vacuum Mop). POA attempt 1 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 8 days. Reason: Template reply rejected.",
+    "context": "type=ip_complaint; attempt=1; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-10-27T09:00:00Z",
+    "source_id": "ap-034"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "MetroHome Goods: intellectual property complaint on ASIN B0E970C48F (KleenMax Vacuum Mop). POA attempt 1 was a template POA with no evidence; root cause: none stated (generic apology). Outcome: rejected after 8 days. Reason: Template reply rejected.",
+    "context": "type=ip_complaint; attempt=1; result=rejected; style=template; evidence=none",
+    "timestamp": "2026-10-27T09:00:00Z",
+    "source_id": "ap-034-lessons"
+  },
+  {
+    "bank": "seller-krishna-electronics",
+    "content": "Krishna Electronics: used-sold-as-new complaint on ASIN B073B96A41 (ClearView 4K HDMI Cable). POA attempt 2 was a structured POA with warehouse QC photos + FNSKU audit trail; root cause: Open-box units mixed into a new-stock shipment. Outcome: reinstated after 6 days. Reason: Adding the FNSKU audit trail to the QC photos was accepted.",
+    "context": "type=used_as_new; attempt=2; result=reinstated; style=structured; evidence=qc_photos+fnsku_audit_trail",
+    "timestamp": "2026-11-03T09:00:00Z",
+    "source_id": "ap-008"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Krishna Electronics: used-sold-as-new complaint on ASIN B073B96A41 (ClearView 4K HDMI Cable). POA attempt 2 was a structured POA with warehouse QC photos + FNSKU audit trail; root cause: Open-box units mixed into a new-stock shipment. Outcome: reinstated after 6 days. Reason: Adding the FNSKU audit trail to the QC photos was accepted.",
+    "context": "type=used_as_new; attempt=2; result=reinstated; style=structured; evidence=qc_photos+fnsku_audit_trail",
+    "timestamp": "2026-11-03T09:00:00Z",
+    "source_id": "ap-008-lessons"
+  },
+  {
+    "bank": "seller-sundari-textiles",
+    "content": "Sundari Textiles: used-sold-as-new complaint on ASIN B06BE05D92 (Handloom Cotton Towel Set). POA attempt 1 was a structured POA with warehouse QC photos; root cause: Returns restocked without a condition check. Outcome: rejected after 5 days. Reason: QC photos alone were rejected; reviewer wanted an FNSKU audit trail.",
+    "context": "type=used_as_new; attempt=1; result=rejected; style=structured; evidence=qc_photos",
+    "timestamp": "2026-11-10T09:00:00Z",
+    "source_id": "ap-014"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "Sundari Textiles: used-sold-as-new complaint on ASIN B06BE05D92 (Handloom Cotton Towel Set). POA attempt 1 was a structured POA with warehouse QC photos; root cause: Returns restocked without a condition check. Outcome: rejected after 5 days. Reason: QC photos alone were rejected; reviewer wanted an FNSKU audit trail.",
+    "context": "type=used_as_new; attempt=1; result=rejected; style=structured; evidence=qc_photos",
+    "timestamp": "2026-11-10T09:00:00Z",
+    "source_id": "ap-014-lessons"
+  },
+  {
+    "bank": "seller-metrohome",
+    "content": "MetroHome Goods: intellectual property complaint on ASIN B0EAF56613 (BrewMate Electric Kettle). POA attempt 1 was a structured POA with dated supplier invoice + complainant retraction; root cause: Brand name used in the title without a licence. Outcome: reinstated after 4 days. Reason: Complainant retraction plus invoice accepted in four days.",
+    "context": "type=ip_complaint; attempt=1; result=reinstated; style=structured; evidence=supplier_invoice+complainant_retraction",
+    "timestamp": "2026-11-12T09:00:00Z",
+    "source_id": "ap-035"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "MetroHome Goods: intellectual property complaint on ASIN B0EAF56613 (BrewMate Electric Kettle). POA attempt 1 was a structured POA with dated supplier invoice + complainant retraction; root cause: Brand name used in the title without a licence. Outcome: reinstated after 4 days. Reason: Complainant retraction plus invoice accepted in four days.",
+    "context": "type=ip_complaint; attempt=1; result=reinstated; style=structured; evidence=supplier_invoice+complainant_retraction",
+    "timestamp": "2026-11-12T09:00:00Z",
+    "source_id": "ap-035-lessons"
+  },
+  {
+    "bank": "seller-metrohome",
+    "content": "MetroHome Goods: intellectual property complaint on ASIN B0468A4923 (FreshAir Room Freshener Dispenser). POA attempt 1 was a structured POA with dated supplier invoice; root cause: Dispenser refills sourced through an unauthorized reseller. Outcome: rejected after 6 days. Reason: Invoice alone was not enough.",
+    "context": "type=ip_complaint; attempt=1; result=rejected; style=structured; evidence=supplier_invoice",
+    "timestamp": "2026-11-20T09:00:00Z",
+    "source_id": "ap-036"
+  },
+  {
+    "bank": "appeal-lessons",
+    "content": "MetroHome Goods: intellectual property complaint on ASIN B0468A4923 (FreshAir Room Freshener Dispenser). POA attempt 1 was a structured POA with dated supplier invoice; root cause: Dispenser refills sourced through an unauthorized reseller. Outcome: rejected after 6 days. Reason: Invoice alone was not enough.",
+    "context": "type=ip_complaint; attempt=1; result=rejected; style=structured; evidence=supplier_invoice",
+    "timestamp": "2026-11-20T09:00:00Z",
+    "source_id": "ap-036-lessons"
+  }
+]

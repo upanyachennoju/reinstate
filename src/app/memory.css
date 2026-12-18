@@ -19,4 +19,7 @@
 .history-note{margin:0 0 8px;padding:7px 8px;border-radius:6px;background:#f7f8f6;color:#7d877f;font-size:8px;line-height:1.45}
 .history button{border:0;padding:0;background:transparent;color:#48805a;font-size:9px;text-decoration:underline;cursor:pointer}
 .strategy-card p,.why-card p{overflow-wrap:anywhere}
+.select-wrap .seller-picker-trigger{width:28px;height:28px;flex:none;display:grid;place-items:center;border:0;border-radius:5px;background:transparent;color:#778078;cursor:pointer}
+.select-wrap .seller-picker-trigger:hover{background:#eef3ee;color:#286b4b}
+.select-wrap .seller-picker-trigger:focus-visible{outline:2px solid #6b9b74;outline-offset:1px}
 @media(max-width:720px){.strategy-card{padding:11px}.strategy-card p{font-size:10px}}

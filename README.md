@@ -53,14 +53,6 @@ npm run seed:reset
 
 **Reset clears the configured Hindsight banks before reseeding them.** Wait for Hindsight consolidation to finish before rehearsing the demo.
 
-## Demo flow
-
-1. Open Krishna Electronics' inauthentic-item notice with Memory ON. There is no prior inauthentic history, so this first draft demonstrates the cold start.
-2. Record the Round 1 rejection with the supplied reason. Hindsight retains the outcome and starts consolidating the new observation.
-3. Open Sundari Textiles' inauthentic-item notice. The draft can now use the seller's own memories and relevant appeal patterns, with cited memory IDs shown in the Memory panel.
-4. Record the Round 2 reinstatement, inspect the observation history, then switch Memory OFF to compare an ungrounded draft.
-
-See [DEMO_SCRIPT.md](DEMO_SCRIPT.md) for the short presenter script and rehearsal checklist.
 
 ## Project files
 

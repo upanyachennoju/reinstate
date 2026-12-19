@@ -4,6 +4,35 @@ import { completeValidated } from "@/lib/groq";
 import { validateTextGrounding } from "@/lib/grounding";
 import { ensureMissingBlanks, letterOutputSchema, letterRequestSchema, validateLetterFacts } from "@/lib/letter";
 import { repository } from "@/lib/repository";
+import { z } from "zod";
+import { getActiveWorkspaceId } from "@/lib/workspace";
+
+export async function GET(request: Request) {
+  try {
+    const params = new URL(request.url).searchParams;
+    const workspace = getActiveWorkspaceId(params.get("workspace_id") ?? "demo");
+    const ref = params.get("case_ref") ?? "";
+    if (!await caseContext(workspace, ref, params.get("seller") ?? "")) return NextResponse.json({ message: "Unknown case." }, { status: 400 });
+    return NextResponse.json({ letter: await repository(workspace).latestLetter(ref) });
+  } catch { return NextResponse.json({ message: "Could not load the letter." }, { status: 503 }); }
+}
+
+export async function PUT(request: Request) {
+  try {
+    const parsed = z.object({
+      workspace_id: z.enum(["demo", "sandbox"]), case_ref: z.string().min(1), seller: z.string().min(1),
+      id: z.string().uuid(), body: z.string().min(1).max(20000),
+    }).safeParse(await request.json());
+    if (!parsed.success) return NextResponse.json({ message: "Review the letter." }, { status: 400 });
+    const input = parsed.data;
+    const context = await caseContext(input.workspace_id, input.case_ref, input.seller);
+    if (!context || validateTextGrounding(input.body, context.asin ?? "", context.product ?? "").length) {
+      return NextResponse.json({ message: "Check the case's ASIN and product." }, { status: 400 });
+    }
+    await repository(input.workspace_id).updateLetter(input.case_ref, input.id, input.body);
+    return NextResponse.json({ saved: true });
+  } catch { return NextResponse.json({ message: "Could not save the letter." }, { status: 503 }); }
+}
 
 export async function POST(request: Request) {
   try {

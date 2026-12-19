@@ -4,6 +4,7 @@ import type { SellerRow } from "@/lib/repository";
 import type { POA } from "@/lib/mock-data";
 import { SellerForm } from "./seller-form";
 import { FactsPanel } from "./facts-panel";
+import { LetterPanel } from "./letter-panel";
 import type { FactAnswer } from "@/lib/case-facts";
 
 type Case = {
@@ -108,6 +109,7 @@ export function SandboxWorkspace() {
         </div>)}
         <h3>Evidence to consider</h3><p>{poa.evidence_checklist.map((item) => item.replace(/_/g, " ")).join(", ")}</p>
         <FactsPanel key={current.id} workspace="sandbox" caseRef={current.id} actions={poa.corrective_actions} onSaved={setFactAnswers}/>
+        <LetterPanel key={current.id} workspace="sandbox" caseRef={current.id} seller={seller.id} draft={poa} facts={factAnswers} documents={evidence}/>
         <h3>Record outcome</h3><label>Reason<textarea value={reason} onChange={(event) => setReason(event.target.value)}/></label>
         <fieldset><legend>Documents actually attached</legend>
           {seller.evidenceOnFile.map((item) => <label key={item}><input type="checkbox" checked={evidence.includes(item)} onChange={(event) =>

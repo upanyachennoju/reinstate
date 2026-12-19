@@ -85,5 +85,15 @@ export function repository(workspace: WorkspaceId) {
         workspace_id: workspace, case_ref: ref, attempt, body, rejection_message: rejection,
       }).select("id").single()).id;
     },
+    async latestLetter(ref: string): Promise<{ id: string; body: string; attempt: number; rejection_message: string | null } | null> {
+      const result = await db().from("letters").select("id,body,attempt,rejection_message")
+        .eq("workspace_id", workspace).eq("case_ref", ref).order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (result.error) throw result.error;
+      return result.data;
+    },
+    async updateLetter(ref: string, id: string, body: string) {
+      const result = await db().from("letters").update({ body }).eq("workspace_id", workspace).eq("case_ref", ref).eq("id", id).select("id").single();
+      if (result.error) throw result.error;
+    },
   };
 }

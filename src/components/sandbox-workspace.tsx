@@ -17,6 +17,7 @@ export function SandboxWorkspace() {
   const [factAnswers, setFactAnswers] = useState<FactAnswer[]>([]);
   const [recommendation, setRecommendation] = useState("");
   const [documentCounts, setDocumentCounts] = useState<DocumentCounts>({});
+  const [rejected, setRejected] = useState(false);
   const [cases, setCases] = useState<Case[]>([]);
   const [sellers, setSellers] = useState<SellerRow[]>([]);
   const [selected, setSelected] = useState("");
@@ -69,7 +70,7 @@ export function SandboxWorkspace() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not record the outcome.");
-      setMessage("Outcome recorded."); setReason(""); setEvidence([]); setMemory(data);
+      setMessage("Outcome recorded."); setReason(""); setEvidence([]); setMemory(data); setRejected(result === "rejected");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not record the outcome."); }
     finally { setBusy(false); }
   }
@@ -82,7 +83,7 @@ export function SandboxWorkspace() {
       setMemory(data);
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not load memory."); }
   }
-  function selectCase(id: string) { setSelected(id); setPoa(null); setMemory(null); setEvidence([]); setReason(""); setMessage(""); setFactAnswers([]); setRecommendation(""); }
+  function selectCase(id: string) { setSelected(id); setPoa(null); setMemory(null); setEvidence([]); setReason(""); setMessage(""); setFactAnswers([]); setRecommendation(""); setRejected(false); }
   return <main className="intake-page">
     <header className="sandbox-header"><strong>reinstate</strong><nav><a href="/">Demo workspace</a><span>Sandbox</span></nav></header>
     <p className="dialog-note">Demo build: shared sandbox, don't upload real account data.</p>
@@ -114,7 +115,8 @@ export function SandboxWorkspace() {
         <h3>Evidence to consider</h3><p>{poa.evidence_checklist.map((item) => item.replace(/_/g, " ")).join(", ")}</p>
         <FactsPanel key={current.id} workspace="sandbox" caseRef={current.id} actions={poa.corrective_actions} onSaved={setFactAnswers}/>
         <div className="letter-workspace">
-          <LetterPanel key={current.id} workspace="sandbox" caseRef={current.id} seller={seller.id} draft={poa} facts={factAnswers} documents={evidence}/>
+          <LetterPanel key={current.id} workspace="sandbox" caseRef={current.id} seller={seller.id} draft={poa} facts={factAnswers} documents={evidence}
+            rejected={rejected} noticeText={current.notice_text} onDraft={setPoa}/>
           <DocumentChecklist available={seller.evidenceOnFile} recommended={suggestedDocuments(poa.violation_type, poa.evidence_checklist)} selected={evidence} onChange={setEvidence} counts={documentCounts}/>
         </div>
         <h3>Record outcome</h3><label>Reason<textarea value={reason} onChange={(event) => setReason(event.target.value)}/></label>

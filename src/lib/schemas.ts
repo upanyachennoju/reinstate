@@ -16,6 +16,7 @@ export const poaSchema = z.object({
 export const appealRequestSchema = z.object({
   workspace_id: z.enum(["demo", "sandbox"]).default("demo"), case_id: z.string().optional(),
   seller: z.string(), noticeText: z.string().min(1), memory: z.boolean(),
+  attempt: z.number().int().min(1).max(10).default(1), rejection_message: z.string().max(4000).optional(),
 });
 export const outcomeRequestSchema = z.object({
   workspace_id: z.enum(["demo", "sandbox"]).default("demo"),

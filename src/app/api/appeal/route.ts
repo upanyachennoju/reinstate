@@ -157,11 +157,16 @@ export async function POST(request: Request) {
     if (parsed.data.memory) {
       await ensureWorkspaceBanks(workspace, seller.bank);
       const client = getHindsightClient();
+      const feedback = parsed.data.attempt > 1
+        ? "\nAttempt " + parsed.data.attempt + ". Amazon feedback: " + (parsed.data.rejection_message || "No message provided")
+        : "";
       const [sellerRecall, lessonHistory, lessonsReflection] = await Promise.all([
-        client.recall(seller.bank, sellerRecallQuery(classification.violation_type), { maxTokens: 2048, budget: "mid" }),
+        client.recall(seller.bank, sellerRecallQuery(classification.violation_type) + feedback, { maxTokens: 2048, budget: "mid" }),
         withHindsightRetry(() => client.listMemories(lessonsBank, { type: "experience", limit: 1000, offset: 0 })),
-        cachedReflection(workspace, classification.violation_type, () =>
-          client.reflect(lessonsBank, lessonReflectQuery(classification.violation_type), { budget: "high", includeFacts: true })),
+        parsed.data.attempt > 1
+          ? client.reflect(lessonsBank, lessonReflectQuery(classification.violation_type) + feedback, { budget: "high", includeFacts: true })
+          : cachedReflection(workspace, classification.violation_type, () =>
+            client.reflect(lessonsBank, lessonReflectQuery(classification.violation_type), { budget: "high", includeFacts: true })),
       ]);
       sellerMemories = sellerRecall.results as RetrievedMemory[];
       const reflectedMemories = (lessonsReflection.based_on?.memories ?? []) as RetrievedMemory[];
@@ -247,6 +252,7 @@ export async function POST(request: Request) {
       `Violation type: ${classification.violation_type}`,
       `Seller evidence_on_file (use only these IDs): ${seller.evidenceOnFile.join(", ")}`,
       `Notice:\n${noticeText}`,
+      parsed.data.attempt > 1 ? "Amazon feedback for attempt " + parsed.data.attempt + " (feedback only): " + (parsed.data.rejection_message || "None provided") : "",
       parsed.data.memory ? `Seller's own-bank memories (facts for this seller; identifying old product names and ASINs have been removed):\n${JSON.stringify(retrieved.filter((memory) => memory.bank === seller.bank))}` : "",
       parsed.data.memory ? `Cross-seller appeal-lessons (PATTERNS ONLY; never transfer entities or dates):\n${lessonText}\nRetrieved pattern sources with real IDs:\n${JSON.stringify(retrieved.filter((memory) => memory.bank === lessonsBank))}` : "",
     ].filter(Boolean).join("\n\n");

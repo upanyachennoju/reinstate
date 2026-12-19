@@ -3,6 +3,7 @@ import { appealRequestSchema, classificationSchema, poaSchema } from "@/lib/sche
 import { getActiveWorkspaceId, lessonBank } from "@/lib/workspace";
 import { ensureWorkspaceBanks, workspaceSeller } from "@/lib/workspace-memory";
 import { repository } from "@/lib/repository";
+import { cachedReflection } from "@/lib/reflection-cache";
 import { APPEAL_SYSTEM_PROMPT, groundingRepairPrompt, lessonReflectQuery, MEMORY_DRAFT_PROMPT, NO_MEMORY_DRAFT_PROMPT, POA_DRAFT_PROMPT, sellerRecallQuery, VIOLATION_CLASSIFICATION_PROMPT } from "@/lib/prompts";
 import { completeValidated } from "@/lib/groq";
 import { getHindsightClient, withHindsightRetry } from "@/lib/hindsight";
@@ -160,7 +161,8 @@ export async function POST(request: Request) {
       const [sellerRecall, lessonHistory, lessonsReflection] = await Promise.all([
         client.recall(seller.bank, sellerRecallQuery(classification.violation_type), { maxTokens: 2048, budget: "mid" }),
         withHindsightRetry(() => client.listMemories(lessonsBank, { type: "experience", limit: 1000, offset: 0 })),
-        client.reflect(lessonsBank, lessonReflectQuery(classification.violation_type), { budget: "high", includeFacts: true }),
+        cachedReflection(workspace, classification.violation_type, () =>
+          client.reflect(lessonsBank, lessonReflectQuery(classification.violation_type), { budget: "high", includeFacts: true })),
       ]);
       sellerMemories = sellerRecall.results as RetrievedMemory[];
       const reflectedMemories = (lessonsReflection.based_on?.memories ?? []) as RetrievedMemory[];

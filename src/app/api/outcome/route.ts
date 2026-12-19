@@ -3,6 +3,7 @@ import { outcomeRequestSchema } from "@/lib/schemas";
 import { getActiveWorkspaceId, lessonBank } from "@/lib/workspace";
 import { ensureWorkspaceBanks, workspaceSeller } from "@/lib/workspace-memory";
 import { repository } from "@/lib/repository";
+import { invalidateReflection } from "@/lib/reflection-cache";
 import { getHindsightClient, listObservations, refreshAppealMentalModel, retainItem, withHindsightRetry } from "@/lib/hindsight";
 
 export async function POST(request: Request) {
@@ -34,11 +35,13 @@ export async function POST(request: Request) {
     const stored = workspace === "sandbox" && parsed.data.case_id
       ? await repository(workspace).addOutcome({ case_id: parsed.data.case_id, result, reason, poa, style, attached_evidence: attachedEvidence })
       : null;
+    invalidateReflection(workspace, violationType);
     const documentId = stored ? "outcome-" + stored.id : `outcome-${seller.bank}-${timestamp.getTime()}`;
     await Promise.all([
       retainItem(seller.bank, content, { context, timestamp: isoTimestamp, documentId, metadata: { seller: seller.name, violation_type: violationType, result, style, evidence: evidenceSummary } }),
       retainItem(lessonsBank, content, { context, timestamp: isoTimestamp, documentId: `lesson-${documentId}`, metadata: { seller: seller.name, violation_type: violationType, result, style, evidence: evidenceSummary } }),
     ]);
+    invalidateReflection(workspace, violationType);
     const mentalModelOperation = await refreshAppealMentalModel(lessonsBank).catch((error: unknown) => {
       console.warn("Could not refresh the inauthentic-item mental model:", error);
       return null;

@@ -28,11 +28,20 @@ export function SuspensionIntake() {
   const [saved, setSaved] = useState("");
   const [createSeller, setCreateSeller] = useState(false);
 
+  async function loadSellers() {
+    try {
+      const response = await fetch("/api/sellers?workspace_id=sandbox");
+      const data = await response.json();
+      if (!response.ok) throw new Error("Unavailable");
+      setSellers(data.sellers);
+    } catch { setMessage("Could not load sellers. Please try again."); }
+  }
+
   async function readFile(next: File | null) {
     setFile(next); setFields(null); setMessage("");
     if (!next) return;
     if (next.size > 2 * 1024 * 1024 || !/\.(txt|eml|pdf)$/i.test(next.name)) {
-      setFile(null);
+      setFile(null); setText("");
       setMessage("Choose a .txt, .eml or text PDF up to 2 MB, or paste the notice below.");
       return;
     }
@@ -46,13 +55,21 @@ export function SuspensionIntake() {
       setText(data.text);
     } catch {
       setFile(null);
+      setFields(emptyFields());
       setMessage("We couldn't read this, fill in these fields by pasting the notice below.");
+      await loadSellers();
     } finally { setBusy(false); }
   }
 
   async function review() {
     setBusy(true);
     try {
+      if (!text.trim()) {
+        setFields(emptyFields());
+        setMessage("We couldn't read this, fill in these fields.");
+        await loadSellers();
+        return;
+      }
       const response = await fetch("/api/intake/parse", {
         method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ workspace_id: "sandbox", text }),
@@ -64,13 +81,7 @@ export function SuspensionIntake() {
       setFields(emptyFields());
       setMessage("We couldn't read this, fill in these fields.");
     } finally { setBusy(false); }
-    try {
-      const response = await fetch("/api/sellers?workspace_id=sandbox");
-      const data = await response.json();
-      if (!response.ok) throw new Error("Unavailable");
-      setSellers(data.sellers);
-      if (!data.sellers.length) setMessage("Create a seller to continue.");
-    } catch { setMessage("Could not load sellers. Please try again."); }
+    await loadSellers();
   }
 
   async function confirm() {

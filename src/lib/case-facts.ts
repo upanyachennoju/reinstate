@@ -19,13 +19,15 @@ const topics = [
 export function factQuestions(actions: string[]): FactAnswer[] {
   const questions: FactAnswer[] = [];
   const covered = new Set<string>();
-  actions.filter((action) => action.includes("[CONFIRM WITH SELLER]")).forEach((action, index) => {
-    const topic = topics.find((item) => item.match.test(action));
-    if (topic) covered.add(topic.id);
-    questions.push({ id: "action_" + index, question: topic?.question ?? "What did you actually do for step " + (index + 1) + "?", answer: "" });
-  });
-  for (const topic of topics) {
-    if (!covered.has(topic.id)) questions.push({ id: topic.id, question: topic.question, answer: "" });
+  function addTopic(topic: (typeof topics)[number]) {
+    if (covered.has(topic.id)) return;
+    covered.add(topic.id);
+    questions.push({ id: topic.id, question: topic.question, answer: "" });
   }
-  return questions.slice(0, 40);
+  for (const action of actions.filter((item) => item.includes("[CONFIRM WITH SELLER]"))) {
+    const topic = topics.find((item) => item.match.test(action));
+    if (topic) addTopic(topic);
+  }
+  for (const topic of topics) addTopic(topic);
+  return questions;
 }

@@ -19,10 +19,14 @@ export function FactsPanel({ workspace, caseRef, actions, onSaved }: {
         if (!response.ok) throw new Error();
         const data = await response.json();
         if (!active) return;
-        const saved = new Map<string, FactAnswer>((data.facts as FactAnswer[]).map((fact) => [fact.id, fact]));
-        const merged = questions.map((fact) => ({
-          ...fact, answer: saved.get(fact.id)?.question === fact.question ? saved.get(fact.id)?.answer ?? "" : "",
-        }));
+        const saved = data.facts as FactAnswer[];
+        const merged = questions.map((fact) => {
+          // Older drafts used action indices for repeated topic questions.
+          const answers = [...new Set(saved
+            .filter((item) => item.question === fact.question && item.answer.trim())
+            .map((item) => item.answer.trim()))];
+          return { ...fact, answer: answers.join("\n") };
+        });
         setFacts(merged); setLoaded(true); onSaved?.(merged);
       }).catch(() => { if (active) setMessage("Could not load saved facts. Please try again."); });
     return () => { active = false; };
@@ -30,6 +34,10 @@ export function FactsPanel({ workspace, caseRef, actions, onSaved }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workspace, caseRef, questions]);
   async function save() {
+    if (facts.some((fact) => fact.answer.length > 2000)) {
+      setMessage("Please shorten answers to 2,000 characters before saving.");
+      return;
+    }
     setBusy(true); setMessage("");
     try {
       const response = await fetch("/api/case-facts", {

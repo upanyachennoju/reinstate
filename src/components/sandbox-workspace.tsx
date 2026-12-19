@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { sellerRecommendation } from "@/lib/seller-language";
 import type { SellerRow } from "@/lib/repository";
 import type { POA } from "@/lib/mock-data";
 import { SellerForm } from "./seller-form";
@@ -31,6 +32,8 @@ export function SandboxWorkspace() {
   const [reason, setReason] = useState("");
   const [evidence, setEvidence] = useState<string[]>([]);
   const [judge, setJudge] = useState(false);
+  const [comparison, setComparison] = useState<{ off: POA; on: POA } | null>(null);
+  const [comparing, setComparing] = useState(false);
   const [memory, setMemory] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const current = cases.find((item) => item.id === selected);
@@ -82,6 +85,23 @@ export function SandboxWorkspace() {
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not record the outcome."); }
     finally { setBusy(false); }
   }
+  async function compareDrafts() {
+    if (!current || !seller) return;
+    setComparing(true); setMessage(""); setComparison(null);
+    try {
+      async function request(memory: boolean) {
+        const response = await fetch("/api/appeal", { method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ workspace_id: "sandbox", case_id: current!.id, seller: seller!.id, noticeText: current!.notice_text, memory }) });
+        const data = await response.json();
+        if (!response.ok) throw new Error("Could not compare drafts. Please try again.");
+        return data as POA;
+      }
+      const off = await request(false);
+      const on = await request(true);
+      setComparison({ off, on });
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not compare drafts."); }
+    finally { setComparing(false); }
+  }
   async function loadMemory() {
     if (!seller) return;
     try {
@@ -91,9 +111,9 @@ export function SandboxWorkspace() {
       setMemory(data);
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not load memory."); }
   }
-  function selectCase(id: string) { setSelected(id); setPoa(null); setMemory(null); setEvidence([]); setReason(""); setMessage(""); setFactAnswers([]); setRecommendation(""); setRejected(false); setAttempt(1); setFiledAt(""); setDecidedAt(""); submission.current = null; }
+  function selectCase(id: string) { setSelected(id); setPoa(null); setMemory(null); setComparison(null); setEvidence([]); setReason(""); setMessage(""); setFactAnswers([]); setRecommendation(""); setRejected(false); setAttempt(1); setFiledAt(""); setDecidedAt(""); submission.current = null; }
   return <main className="intake-page">
-    <header className="sandbox-header"><a href="/">reinstate</a><nav><a href="/demo">Demo workspace</a><span>Sandbox</span><a href="/results?workspace_id=sandbox">My results</a></nav></header>
+    <header className="sandbox-header"><a href="/">reinstate</a><nav><label className="judge-toggle"><input type="checkbox" checked={judge} onChange={(event) => { setJudge(event.target.checked); if (event.target.checked) void loadMemory(); else setComparison(null); }}/> Judge view</label><a href="/demo">Demo workspace</a><span>Sandbox</span><a href="/results?workspace_id=sandbox">My results</a></nav></header>
     <p className="dialog-note">Demo build: shared sandbox, don't upload real account data.</p>
     <h1>Sandbox</h1>
     <p>Try a suspension appeal with synthetic data.</p>
@@ -112,7 +132,7 @@ export function SandboxWorkspace() {
       <h2>Appeal for {seller.name}</h2><p>{current.notice_text}</p>
       <button className="outline-btn" disabled={busy} onClick={() => void draft()}>{poa ? "Regenerate draft" : "Draft appeal"}</button>
       {poa && <>
-        <section><h3>Our recommendation</h3><p>{recommendation || "No prior recommendation is available."}</p></section>
+        <section><h3>Our recommendation</h3><p>{sellerRecommendation(recommendation)}</p></section>
         <h3>Root cause</h3><textarea value={poa.root_cause} onChange={(event) => setPoa({ ...poa, root_cause: event.target.value })}/>
         {(["corrective_actions", "preventive_measures"] as const).map((key) => <div key={key}>
           <h3>{key === "corrective_actions" ? "Corrective actions" : "Preventive measures"}</h3>
@@ -136,8 +156,7 @@ export function SandboxWorkspace() {
         <button className="outline-btn" disabled={busy} onClick={() => void record("rejected")}>Rejected</button>{" "}
         <button className="submit-btn" disabled={busy} onClick={() => void record("reinstated")}>Reinstated</button>
       </>}
-      <p><label><input type="checkbox" checked={judge} onChange={(event) => { setJudge(event.target.checked); if (event.target.checked) void loadMemory(); }}/> Judge view</label></p>
-      {judge && <div><button className="outline-btn" onClick={() => void loadMemory()}>Refresh memory</button><pre>{JSON.stringify({ memory, citations: poa?.citations }, null, 2)}</pre></div>}
+      {judge && <section className="judge-panel"><h3>Technical details</h3><button className="outline-btn" onClick={() => void loadMemory()}>Refresh memory</button>{" "}<button className="outline-btn" disabled={comparing} onClick={() => void compareDrafts()}>Compare memory OFF / ON</button><p>Banks: sandbox-seller-{seller.slug}, sandbox-lessons</p><pre>{JSON.stringify({ memory, citations: poa?.citations }, null, 2)}</pre>{comparison && <div className="compare-grid">{(["off", "on"] as const).map((mode) => <div className="compare-column" key={mode}><h4>Memory {mode.toUpperCase()}</h4><p>{comparison[mode].root_cause}</p><ul>{comparison[mode].corrective_actions.map((item, i) => <li key={i}>{item}</li>)}</ul></div>)}</div>}</section>}
     </section>}
   </main>;
 }

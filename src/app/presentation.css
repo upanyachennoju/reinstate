@@ -1,0 +1,16 @@
+.judge-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #395342;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.judge-toggle input { accent-color: #286b4b; }
+.memory-panel[hidden], .memory-bar[hidden] { display: none !important; }
+.judge-panel pre { overflow: auto; max-height: 380px; background: #f4f7f3; padding: 12px; border-radius: 8px; }
+@media (max-width: 950px) {
+  .memory-panel:not([hidden]):not(.panel-hidden) { display: block; }
+}

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { appealRequestSchema, classificationSchema, poaSchema } from "@/lib/schemas";
+import { appealRequestSchema, poaSchema } from "@/lib/schemas";
 import { sellers } from "@/lib/mock-data";
-import { APPEAL_SYSTEM_PROMPT, groundingRepairPrompt, lessonReflectQuery, MEMORY_DRAFT_PROMPT, NO_MEMORY_DRAFT_PROMPT, POA_DRAFT_PROMPT, sellerRecallQuery, VIOLATION_CLASSIFICATION_PROMPT } from "@/lib/prompts";
+import { APPEAL_SYSTEM_PROMPT, groundingRepairPrompt, lessonReflectQuery, MEMORY_DRAFT_PROMPT, NO_MEMORY_DRAFT_PROMPT, POA_DRAFT_PROMPT, sellerRecallQuery } from "@/lib/prompts";
 import { completeValidated } from "@/lib/groq";
 import { getHindsightClient, withHindsightRetry } from "@/lib/hindsight";
 import appealsData from "../../../../data/appeals.json";
@@ -121,7 +121,20 @@ function markProposedActions(actions: string[]) {
   });
 }
 
+const progress = new Map<string, string>();
+export async function GET(request: Request) {
+  const id = new URL(request.url).searchParams.get("status") ?? "";
+  return NextResponse.json({ status: progress.get(id) ?? "" }, { headers: { "Cache-Control": "no-store" } });
+}
+
 export async function POST(request: Request) {
+  const id = request.headers.get("x-draft-request-id");
+  const report = (message: string) => { if (id) progress.set(id, message); };
+  try { return await handleAppeal(request, report); }
+  finally { if (id) progress.delete(id); }
+}
+
+async function handleAppeal(request: Request, report: (message: string) => void) {
   const parsed = appealRequestSchema.safeParse(await request.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   try {
@@ -129,12 +142,9 @@ export async function POST(request: Request) {
     if (!seller) return NextResponse.json({ error: "Unknown seller bank." }, { status: 400 });
     const noticeText = parsed.data.noticeText.slice(0, MAX_NOTICE_CHARS);
 
-    const classification = await completeValidated(classificationSchema, [
-      { role: "system", content: VIOLATION_CLASSIFICATION_PROMPT },
-      { role: "user", content: noticeText },
-    ]);
-
     const currentNotice = noticesData.find((notice) => notice.seller === seller.sourceId && noticeText.includes(notice.asin));
+    if (!currentNotice) return NextResponse.json({ error: "Unknown notice for this seller." }, { status: 400 });
+    const classification = { violation_type: currentNotice.violation_type as "inauthentic" | "used_as_new" | "ip_complaint" };
     const allowedAsin = currentNotice?.asin ?? noticeText.match(/\bB0[A-Z0-9]{8}\b/i)?.[0] ?? "";
     const allowedProduct = currentNotice?.product ?? "";
     if (!allowedAsin) return NextResponse.json({ error: "The current notice must include its ASIN." }, { status: 400 });
@@ -211,8 +221,8 @@ export async function POST(request: Request) {
       return /inauthentic/.test(source) && /attempt\s*=?\s*1/.test(source) && /rejected|result=rejected/.test(source);
     });
     const retrieved = [
-      ...compactMemories(sellerMemories, 5, 700).map((memory) => ({ ...memory, text: sanitizeMemoryFact(memory.text), context: memory.context ? sanitizeMemoryFact(memory.context) : undefined, bank: seller.bank })),
-      ...compactMemories(lessonMemories, 25, 500).map((memory) => ({ ...memory, text: sanitizeMemoryFact(memory.text), context: memory.context ? sanitizeMemoryFact(memory.context) : undefined, bank: "appeal-lessons" })),
+      ...compactMemories(sellerMemories, 3, 450).map((memory) => ({ ...memory, text: sanitizeMemoryFact(memory.text), context: memory.context ? sanitizeMemoryFact(memory.context) : undefined, bank: seller.bank })),
+      ...compactMemories(lessonMemories, 3, 350).map((memory) => ({ ...memory, text: sanitizeMemoryFact(memory.text), context: memory.context ? sanitizeMemoryFact(memory.context) : undefined, bank: "appeal-lessons" })),
     ];
     const validIds = new Set(retrieved.map((memory) => memory.id));
     const actualSources = new Map([
@@ -226,21 +236,21 @@ export async function POST(request: Request) {
       `Current notice ASIN: ${allowedAsin}`,
       `Violation type: ${classification.violation_type}`,
       `Seller evidence_on_file (use only these IDs): ${seller.evidenceOnFile.join(", ")}`,
+      parsed.data.memory ? `Seller's own-bank facts (old identifying details removed):\n${JSON.stringify(retrieved.filter((memory) => memory.bank === seller.bank))}` : "",
+      parsed.data.memory ? `Cross-seller patterns only:\n${lessonText}\nSource IDs for citations: ${JSON.stringify(retrieved.filter((memory) => memory.bank === "appeal-lessons").map(({ id, bank }) => ({ id, bank })))}` : "",
       `Notice:\n${noticeText}`,
-      parsed.data.memory ? `Seller's own-bank memories (facts for this seller; identifying old product names and ASINs have been removed):\n${JSON.stringify(retrieved.filter((memory) => memory.bank === seller.bank))}` : "",
-      parsed.data.memory ? `Cross-seller appeal-lessons (PATTERNS ONLY; never transfer entities or dates):\n${lessonText}\nRetrieved pattern sources with real IDs:\n${JSON.stringify(retrieved.filter((memory) => memory.bank === "appeal-lessons"))}` : "",
     ].filter(Boolean).join("\n\n");
     const draftMessages = [
       { role: "system", content: `${APPEAL_SYSTEM_PROMPT}\n${parsed.data.memory ? MEMORY_DRAFT_PROMPT : NO_MEMORY_DRAFT_PROMPT}\n${POA_DRAFT_PROMPT}` },
       { role: "user", content: userPrompt },
     ] as const;
-    let draft = await completeValidated(poaSchema, [...draftMessages]);
+    let draft = await completeValidated(poaSchema, [...draftMessages], report);
     const violations = draftGroundingViolations(draft, allowedAsin, allowedProduct);
     if (violations.length) {
       draft = await completeValidated(poaSchema, [
         ...draftMessages,
         { role: "user", content: `Your draft failed the grounding check: ${violations.join(" ")} ${groundingRepairPrompt}` },
-      ]);
+      ], report);
       const remainingViolations = draftGroundingViolations(draft, allowedAsin, allowedProduct);
       if (remainingViolations.length) throw new Error(`Draft failed the grounding check after regeneration: ${remainingViolations.join(" ")}`);
     }

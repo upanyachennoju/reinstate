@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { getSupabase } from "./supabase";
 import type { WorkspaceId } from "./workspace";
 import type { ViolationType } from "./suspension-parser";
+import type { FactAnswer } from "./case-facts";
 
 export type SellerRow = { id: string; slug: string; name: string; category: string; evidenceOnFile: string[] };
 export type CaseFields = {
@@ -66,6 +67,18 @@ export function repository(workspace: WorkspaceId) {
     },
     async addOutcome(fields: { case_id: string; result: string; reason: string; poa: unknown; style: string; attached_evidence: string[] }) {
       return unwrap<{ id: string; created_at: string }>(await db().from("outcomes").insert({ ...fields, workspace_id: workspace }).select("id,created_at").single());
+    },
+    async facts(ref: string): Promise<FactAnswer[]> {
+      const result = await db().from("case_facts").select("facts").eq("workspace_id", workspace).eq("case_ref", ref).maybeSingle();
+      if (result.error) throw result.error;
+      return result.data?.facts ?? [];
+    },
+    async saveFacts(ref: string, facts: FactAnswer[]) {
+      const result = await db().from("case_facts").upsert(
+        { workspace_id: workspace, case_ref: ref, facts, updated_at: new Date().toISOString() },
+        { onConflict: "workspace_id,case_ref" },
+      );
+      if (result.error) throw result.error;
     },
   };
 }

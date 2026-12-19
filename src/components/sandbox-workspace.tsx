@@ -3,12 +3,16 @@ import { useEffect, useState } from "react";
 import type { SellerRow } from "@/lib/repository";
 import type { POA } from "@/lib/mock-data";
 import { SellerForm } from "./seller-form";
+import { FactsPanel } from "./facts-panel";
+import type { FactAnswer } from "@/lib/case-facts";
 
 type Case = {
   id: string; seller_id: string; notice_text: string; asin: string | null;
   product: string | null; violation_type: string; notice_date: string | null;
 };
 export function SandboxWorkspace() {
+  const [factAnswers, setFactAnswers] = useState<FactAnswer[]>([]);
+  const [recommendation, setRecommendation] = useState("");
   const [cases, setCases] = useState<Case[]>([]);
   const [sellers, setSellers] = useState<SellerRow[]>([]);
   const [selected, setSelected] = useState("");
@@ -44,6 +48,7 @@ export function SandboxWorkspace() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not draft the appeal.");
       setPoa(data);
+      setRecommendation(decodeURIComponent(response.headers.get("x-reinstate-strategy") ?? ""));
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not draft the appeal."); }
     finally { setBusy(false); }
   }
@@ -72,7 +77,7 @@ export function SandboxWorkspace() {
       setMemory(data);
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not load memory."); }
   }
-  function selectCase(id: string) { setSelected(id); setPoa(null); setMemory(null); setEvidence([]); setReason(""); setMessage(""); }
+  function selectCase(id: string) { setSelected(id); setPoa(null); setMemory(null); setEvidence([]); setReason(""); setMessage(""); setFactAnswers([]); setRecommendation(""); }
   return <main className="intake-page">
     <header className="sandbox-header"><strong>reinstate</strong><nav><a href="/">Demo workspace</a><span>Sandbox</span></nav></header>
     <p className="dialog-note">Demo build: shared sandbox, don't upload real account data.</p>
@@ -93,6 +98,7 @@ export function SandboxWorkspace() {
       <h2>Appeal for {seller.name}</h2><p>{current.notice_text}</p>
       <button className="outline-btn" disabled={busy} onClick={() => void draft()}>{poa ? "Regenerate draft" : "Draft appeal"}</button>
       {poa && <>
+        <section><h3>Recommendation</h3><p>{recommendation || "No prior recommendation is available."}</p></section>
         <h3>Root cause</h3><textarea value={poa.root_cause} onChange={(event) => setPoa({ ...poa, root_cause: event.target.value })}/>
         {(["corrective_actions", "preventive_measures"] as const).map((key) => <div key={key}>
           <h3>{key === "corrective_actions" ? "Corrective actions" : "Preventive measures"}</h3>
@@ -101,6 +107,7 @@ export function SandboxWorkspace() {
           }}/>)}
         </div>)}
         <h3>Evidence to consider</h3><p>{poa.evidence_checklist.map((item) => item.replace(/_/g, " ")).join(", ")}</p>
+        <FactsPanel key={current.id} workspace="sandbox" caseRef={current.id} actions={poa.corrective_actions} onSaved={setFactAnswers}/>
         <h3>Record outcome</h3><label>Reason<textarea value={reason} onChange={(event) => setReason(event.target.value)}/></label>
         <fieldset><legend>Documents actually attached</legend>
           {seller.evidenceOnFile.map((item) => <label key={item}><input type="checkbox" checked={evidence.includes(item)} onChange={(event) =>

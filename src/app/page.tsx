@@ -6,13 +6,15 @@ import { Switch } from "@/components/ui/switch";
 import { MarkdownContent } from "@/components/ui/markdown-content";
 import { FactsPanel } from "@/components/facts-panel";
 import { LetterPanel } from "@/components/letter-panel";
+import { DocumentChecklist } from "@/components/document-checklist";
 import type { FactAnswer } from "@/lib/case-facts";
+import { suggestedDocuments, type DocumentCounts } from "@/lib/document-history";
 import "./memory.css";
 
 type Observation = { id: string; bank: string; belief: string; evidence_count: number };
 type HistoryStep = { date: string; olderBelief: string; newerBelief: string; evidenceCount: number | null; evidence: string[] };
 type MemoryData = { consolidating?: boolean; seller?: string; observations: Observation[]; mental_model: string; recent_items: string[] };
-type DraftWhy = { priorOutcomes: number; rejections: number; reinstatements: number; citedMemories: number; memoryUsed: boolean; strategy: string; evidenceSupport: Record<string, string>; escalation: string };
+type DraftWhy = { priorOutcomes: number; rejections: number; reinstatements: number; citedMemories: number; memoryUsed: boolean; strategy: string; evidenceSupport: Record<string, string>; escalation: string; documentCounts: DocumentCounts };
 type DraftComparison = { sellerId: string; noticeId: string; off: { poa: POA; why: DraftWhy }; on: { poa: POA; why: DraftWhy } };
 
 function ObservationRow({ observation }: { observation: Observation }) {
@@ -66,7 +68,9 @@ export default function Home() {
     if (!response.ok) throw new Error(data.error || "Could not draft the Plan of Action.");
     const draftPoa = data as POA;
     let evidenceSupport: Record<string, string> = {};
+    let documentCounts: DocumentCounts = {};
     try { evidenceSupport = JSON.parse(decodeURIComponent(response.headers.get("x-reinstate-evidence-support") ?? "%7B%7D")); } catch {}
+    try { documentCounts = JSON.parse(decodeURIComponent(response.headers.get("x-reinstate-document-counts") ?? "%7B%7D")); } catch {}
     return { poa: draftPoa, why: {
       priorOutcomes: Number(response.headers.get("x-reinstate-prior-outcomes") ?? 0),
       rejections: Number(response.headers.get("x-reinstate-rejections") ?? 0),
@@ -75,6 +79,7 @@ export default function Home() {
       memoryUsed: memoryValue,
       strategy: decodeURIComponent(response.headers.get("x-reinstate-strategy") ?? ""),
       evidenceSupport,
+      documentCounts,
       escalation: decodeURIComponent(response.headers.get("x-reinstate-escalation") ?? ""),
     } satisfies DraftWhy };
   }
@@ -126,8 +131,11 @@ export default function Home() {
             <section className="poa-section checklist"><h3><span>04</span> Evidence checklist</h3>{poa.evidence_checklist.map((a, i) => <label key={i}><input type="checkbox"/><span>{a}{draftWhy?.evidenceSupport[a] && <small className="evidence-strength">{draftWhy.evidenceSupport[a]}</small>}</span></label>)}</section>
             <div className="human-review"><ShieldCheck size={15}/> A human reviews and submits every appeal.</div></div> : null}
           {poa && <FactsPanel key={selectedNotice.id} workspace="demo" caseRef={selectedNotice.id} actions={poa.corrective_actions} onSaved={setFactAnswers}/>}
-          {poa && <LetterPanel key={selectedNotice.id} workspace="demo" caseRef={selectedNotice.id} seller={sellerId} draft={poa} facts={factAnswers} documents={attachedEvidence}/>}
-          <div className="outcome-card"><div className="outcome-heading"><div><strong>Record outcome</strong><span>Help improve future drafts</span></div><span className="optional">OPTIONAL</span></div><textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Add a reason or notes about the outcome…"/><div className="outcome-options"><fieldset><legend>POA style</legend><label><input type="radio" name="outcome-style" value="generic_template" checked={outcomeStyle === "generic_template"} onChange={() => setOutcomeStyle("generic_template")}/><span>Generic template</span></label><label><input type="radio" name="outcome-style" value="structured_poa" checked={outcomeStyle === "structured_poa"} onChange={() => setOutcomeStyle("structured_poa")}/><span>Structured POA</span></label></fieldset><fieldset className="attached-evidence"><legend>Evidence actually attached</legend><small>Select only files included with this appeal.</small><div>{selectedSeller.evidenceOnFile.map((item) => <label key={item}><input type="checkbox" checked={attachedEvidence.includes(item)} onChange={(event) => setAttachedEvidence((prior) => event.target.checked ? [...prior, item] : prior.filter((value) => value !== item))}/><span>{item.replace(/_/g, " ")}</span></label>)}</div></fieldset></div><div className="outcome-buttons">{outcomeSaved && <span className="outcome-saved">{outcomeSaved}</span>}<button className="reject-btn" disabled={outcomeSaving} onClick={() => void recordOutcome("rejected")}><ThumbsDown size={15}/> Rejected</button><button className="reinstate-btn" disabled={outcomeSaving} onClick={() => void recordOutcome("reinstated")}><ThumbsUp size={15}/> Reinstated</button></div></div>
+          {poa && <div className="letter-workspace">
+            <LetterPanel key={selectedNotice.id} workspace="demo" caseRef={selectedNotice.id} seller={sellerId} draft={poa} facts={factAnswers} documents={attachedEvidence}/>
+            <DocumentChecklist available={selectedSeller.evidenceOnFile} recommended={suggestedDocuments(poa.violation_type, poa.evidence_checklist)} selected={attachedEvidence} onChange={setAttachedEvidence} counts={draftWhy?.documentCounts ?? {}}/>
+          </div>}
+          <div className="outcome-card"><div className="outcome-heading"><div><strong>Record outcome</strong><span>Help improve future drafts</span></div><span className="optional">OPTIONAL</span></div><textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Add a reason or notes about the outcome…"/><div className="outcome-options"><fieldset><legend>POA style</legend><label><input type="radio" name="outcome-style" value="generic_template" checked={outcomeStyle === "generic_template"} onChange={() => setOutcomeStyle("generic_template")}/><span>Generic template</span></label><label><input type="radio" name="outcome-style" value="structured_poa" checked={outcomeStyle === "structured_poa"} onChange={() => setOutcomeStyle("structured_poa")}/><span>Structured POA</span></label></fieldset></div><div className="outcome-buttons">{outcomeSaved && <span className="outcome-saved">{outcomeSaved}</span>}<button className="reject-btn" disabled={outcomeSaving} onClick={() => void recordOutcome("rejected")}><ThumbsDown size={15}/> Rejected</button><button className="reinstate-btn" disabled={outcomeSaving} onClick={() => void recordOutcome("reinstated")}><ThumbsUp size={15}/> Reinstated</button></div></div>
         </article>
         <aside className={`memory-panel ${showMemory ? "" : "panel-hidden"}`}><div className="memory-panel-head"><div><div className="eyebrow">REINSTATE MEMORY</div><h3>What we’ve learned</h3></div><button className="icon-button" onClick={() => setShowMemory(false)}><X size={16}/></button></div>{memoryError && <div className={`consolidating ${memoryError.startsWith("Memory is busy") ? "memory-busy" : "memory-error"}`}>{memoryError}</div>}{memory.consolidating && <div className="consolidating"><span className="spinner small"/> Consolidating new outcome…</div>}<div className="panel-section citations-section"><div className="panel-label"><BookOpen size={14}/> DRAFT CITATIONS <span>{poa?.citations.length ?? 0}</span></div>{poa?.citations.length ? poa.citations.map((citation) => <div className="citation-card" key={citation.memory_id}><div className="citation-id">{citation.memory_id}<span>{citation.bank}</span></div><p>{citation.fact}</p></div>) : <div className="empty-citations">{memoryOn ? "No memories cited in this draft." : "Memory is off; this draft has no citations."}</div>}</div><div className="panel-section"><div className="panel-label"><Activity size={14}/> OBSERVATIONS <span>{memory.observations.length}</span></div>{memory.observations.map((o) => <ObservationRow key={`${o.bank}:${o.id}`} observation={o}/>)}</div><div className="panel-section model-section"><div className="panel-label"><Lightbulb size={14}/> MENTAL MODEL</div><div className="model-card"><strong>Inauthentic item appeals</strong><MarkdownContent text={memory.mental_model} className="model-markdown"/><span>Updated from synthetic history</span></div></div><div className="panel-section retained-section"><div className="panel-label"><Clock3 size={14}/> RECENTLY RETAINED</div>{memory.recent_items.slice(0, 3).map((item, i) => <div className="retained" key={i}><div className="retained-icon"><MessageSquareText size={14}/></div><span>{item}</span></div>)}</div><div className="panel-footer"><span className="green-dot"/> Synthetic memory · Demo data</div></aside>
         {!showMemory && <button className="show-panel" onClick={() => setShowMemory(true)}><BookOpen size={15}/> Memory</button>}

@@ -5,7 +5,9 @@ import type { POA } from "@/lib/mock-data";
 import { SellerForm } from "./seller-form";
 import { FactsPanel } from "./facts-panel";
 import { LetterPanel } from "./letter-panel";
+import { DocumentChecklist } from "./document-checklist";
 import type { FactAnswer } from "@/lib/case-facts";
+import { suggestedDocuments, type DocumentCounts } from "@/lib/document-history";
 
 type Case = {
   id: string; seller_id: string; notice_text: string; asin: string | null;
@@ -14,6 +16,7 @@ type Case = {
 export function SandboxWorkspace() {
   const [factAnswers, setFactAnswers] = useState<FactAnswer[]>([]);
   const [recommendation, setRecommendation] = useState("");
+  const [documentCounts, setDocumentCounts] = useState<DocumentCounts>({});
   const [cases, setCases] = useState<Case[]>([]);
   const [sellers, setSellers] = useState<SellerRow[]>([]);
   const [selected, setSelected] = useState("");
@@ -50,6 +53,7 @@ export function SandboxWorkspace() {
       if (!response.ok) throw new Error(data.error || "Could not draft the appeal.");
       setPoa(data);
       setRecommendation(decodeURIComponent(response.headers.get("x-reinstate-strategy") ?? ""));
+      try { setDocumentCounts(JSON.parse(decodeURIComponent(response.headers.get("x-reinstate-document-counts") ?? "%7B%7D"))); } catch { setDocumentCounts({}); }
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not draft the appeal."); }
     finally { setBusy(false); }
   }
@@ -109,12 +113,11 @@ export function SandboxWorkspace() {
         </div>)}
         <h3>Evidence to consider</h3><p>{poa.evidence_checklist.map((item) => item.replace(/_/g, " ")).join(", ")}</p>
         <FactsPanel key={current.id} workspace="sandbox" caseRef={current.id} actions={poa.corrective_actions} onSaved={setFactAnswers}/>
-        <LetterPanel key={current.id} workspace="sandbox" caseRef={current.id} seller={seller.id} draft={poa} facts={factAnswers} documents={evidence}/>
+        <div className="letter-workspace">
+          <LetterPanel key={current.id} workspace="sandbox" caseRef={current.id} seller={seller.id} draft={poa} facts={factAnswers} documents={evidence}/>
+          <DocumentChecklist available={seller.evidenceOnFile} recommended={suggestedDocuments(poa.violation_type, poa.evidence_checklist)} selected={evidence} onChange={setEvidence} counts={documentCounts}/>
+        </div>
         <h3>Record outcome</h3><label>Reason<textarea value={reason} onChange={(event) => setReason(event.target.value)}/></label>
-        <fieldset><legend>Documents actually attached</legend>
-          {seller.evidenceOnFile.map((item) => <label key={item}><input type="checkbox" checked={evidence.includes(item)} onChange={(event) =>
-            setEvidence((prior) => event.target.checked ? [...prior, item] : prior.filter((value) => value !== item))}/> {item.replace(/_/g, " ")}</label>)}
-        </fieldset>
         <button className="outline-btn" disabled={busy} onClick={() => void record("rejected")}>Rejected</button>{" "}
         <button className="submit-btn" disabled={busy} onClick={() => void record("reinstated")}>Reinstated</button>
       </>}

@@ -5,6 +5,7 @@ import { ensureWorkspaceBanks, workspaceSeller } from "@/lib/workspace-memory";
 import { repository } from "@/lib/repository";
 import { cachedReflection } from "@/lib/reflection-cache";
 import { validateTextGrounding } from "@/lib/grounding";
+import type { DocumentCounts } from "@/lib/document-history";
 import { APPEAL_SYSTEM_PROMPT, groundingRepairPrompt, lessonReflectQuery, MEMORY_DRAFT_PROMPT, NO_MEMORY_DRAFT_PROMPT, POA_DRAFT_PROMPT, sellerRecallQuery, VIOLATION_CLASSIFICATION_PROMPT } from "@/lib/prompts";
 import { completeValidated } from "@/lib/groq";
 import { getHindsightClient, withHindsightRetry } from "@/lib/hindsight";
@@ -151,6 +152,7 @@ export async function POST(request: Request) {
     let priorOutcomeCounts = { total: 0, rejected: 0, reinstated: 0 };
     let sellerPriorOutcomeCount = 0;
     let evidenceSupport: Record<string, string> = {};
+    const documentCounts: DocumentCounts = {};
     let escalationWarning = "";
     if (parsed.data.memory) {
       await ensureWorkspaceBanks(workspace, seller.bank);
@@ -197,6 +199,17 @@ export async function POST(request: Request) {
       const reflectedOutcomes = [...new Map(lessonMemories
         .filter((memory) => sameOutcomeType(memory, classification.violation_type) && outcomeResult(memory) === "reinstated")
         .map((memory) => [outcomeIdentity(memory, classification.violation_type), memory])).values()];
+      const retrievedOutcomes = [...new Map(lessonMemories
+        .filter((memory) => sameOutcomeType(memory, classification.violation_type) && outcomeResult(memory))
+        .map((memory) => [outcomeIdentity(memory, classification.violation_type), memory])).values()];
+      for (const memory of retrievedOutcomes) {
+        for (const name of new Set(outcomeEvidence(memory))) {
+          const count = documentCounts[name] ?? { worked: 0, used: 0 };
+          count.used += 1;
+          if (outcomeResult(memory) === "reinstated") count.worked += 1;
+          documentCounts[name] = count;
+        }
+      }
       const successfulEvidence = new Map<string, number>();
       for (const memory of reflectedOutcomes) for (const item of outcomeEvidence(memory)) successfulEvidence.set(item, (successfulEvidence.get(item) ?? 0) + 1);
       for (const item of seller.evidenceOnFile) {
@@ -279,6 +292,7 @@ export async function POST(request: Request) {
       "x-reinstate-reinstatements": String(priorOutcomeCounts.reinstated),
       "x-reinstate-strategy": encodeURIComponent(sanitizeMemoryFact(strategySummary(reflectionText, classification.violation_type, sellerPriorOutcomeCount))),
       "x-reinstate-evidence-support": encodeURIComponent(JSON.stringify(evidenceSupport)),
+      "x-reinstate-document-counts": encodeURIComponent(JSON.stringify(documentCounts)),
       "x-reinstate-escalation": encodeURIComponent(escalationWarning),
     } });
   } catch (error) {

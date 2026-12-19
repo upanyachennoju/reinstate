@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { ParsedSuspension, ViolationType } from "@/lib/suspension-parser";
 import type { SellerRow } from "@/lib/repository";
+import { SellerForm } from "./seller-form";
 
 const types: { value: ViolationType; label: string }[] = [
   { value: "inauthentic", label: "Authenticity" },
@@ -25,6 +26,7 @@ export function SuspensionIntake() {
   const [sellers, setSellers] = useState<SellerRow[]>([]);
   const [sellerId, setSellerId] = useState("");
   const [saved, setSaved] = useState("");
+  const [createSeller, setCreateSeller] = useState(false);
 
   async function readFile(next: File | null) {
     setFile(next); setFields(null); setMessage("");
@@ -131,6 +133,10 @@ export function SuspensionIntake() {
             <option value="">Choose a seller</option>{sellers.map((seller) => <option key={seller.id} value={seller.id}>{seller.name}</option>)}
           </select>
         </label>
+        <button className="outline-btn" onClick={() => setCreateSeller((value) => !value)}>{createSeller ? "Cancel new seller" : "Create seller"}</button>
+        {createSeller && <SellerForm onCreated={(seller) => {
+          setSellers((prior) => [...prior, seller]); setSellerId(seller.id); setCreateSeller(false); setMessage("");
+        }}/>}
         <label>Notice text <textarea rows={8} value={text} onChange={(event) => setText(event.target.value)}/></label>
         <button className="outline-btn" disabled={busy} onClick={() => { setFields(null); setMessage(""); }}>Back</button>
         <button className="submit-btn" disabled={busy || !sellerId || !fields.violationType.value || !text.trim()} onClick={() => void confirm()}>Confirm</button>

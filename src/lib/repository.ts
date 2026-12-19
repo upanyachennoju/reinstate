@@ -95,9 +95,25 @@ export function repository(workspace: WorkspaceId) {
       if (result.error) throw result.error;
       return result.data;
     },
+    async latestOutcome(ref: string): Promise<{ result: string; attempt: number } | null> {
+      const result = await db().from("outcomes").select("result,attempt")
+        .eq("workspace_id", workspace).eq("case_ref", ref).order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (result.error) throw result.error;
+      return result.data;
+    },
     async updateLetter(ref: string, id: string, body: string) {
       const result = await db().from("letters").update({ body }).eq("workspace_id", workspace).eq("case_ref", ref).eq("id", id).select("id").single();
       if (result.error) throw result.error;
+    },
+    async resultRows() {
+      const rows: any[] = [];
+      for (let offset = 0; ; offset += 500) {
+        const page = unwrap<any[]>(await db().from("outcomes")
+          .select("id,case_ref,case_id,result,style,sent_style,filed_at,decided_at,created_at")
+          .eq("workspace_id", workspace).order("created_at").range(offset, offset + 499));
+        rows.push(...page);
+        if (page.length < 500) return rows;
+      }
     },
   };
 }

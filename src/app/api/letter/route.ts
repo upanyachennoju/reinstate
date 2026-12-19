@@ -15,7 +15,9 @@ export async function GET(request: Request) {
     const workspace = getActiveWorkspaceId(params.get("workspace_id") ?? "demo");
     const ref = params.get("case_ref") ?? "";
     if (!await caseContext(workspace, ref, params.get("seller") ?? "")) return NextResponse.json({ message: "Unknown case." }, { status: 400 });
-    return NextResponse.json({ letter: await repository(workspace).latestLetter(ref) });
+    const repo = repository(workspace);
+    const [letter, outcome] = await Promise.all([repo.latestLetter(ref), repo.latestOutcome(ref)]);
+    return NextResponse.json({ letter, outcome });
   } catch { return NextResponse.json({ message: "Could not load the letter." }, { status: 503 }); }
 }
 

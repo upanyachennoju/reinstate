@@ -5,10 +5,11 @@ import type { POA } from "@/lib/mock-data";
 import type { WorkspaceId } from "@/lib/workspace";
 import { hasLetterBlanks } from "@/lib/letter";
 
-export function LetterPanel({ workspace, caseRef, seller, draft, facts, documents, rejected, noticeText, onDraft, onAttemptChange }: {
+export function LetterPanel({ workspace, caseRef, seller, draft, facts, documents, rejected, noticeText, onDraft, onAttemptChange, onRejectedChange }: {
   workspace: WorkspaceId; caseRef: string; seller: string; draft: POA; facts: FactAnswer[]; documents: string[];
   rejected: boolean; noticeText: string; onDraft: (draft: POA) => void;
   onAttemptChange: (attempt: number) => void;
+  onRejectedChange: (rejected: boolean) => void;
 }) {
   const [body, setBody] = useState("");
   const [id, setId] = useState("");
@@ -23,7 +24,11 @@ export function LetterPanel({ workspace, caseRef, seller, draft, facts, document
       .then(async (response) => {
         if (!response.ok) throw new Error();
         const data = await response.json();
-        if (active && data.letter) { setBody(data.letter.body); setId(data.letter.id); setAttempt(data.letter.attempt); onAttemptChange(data.letter.attempt); }
+        if (active) {
+          onRejectedChange(data.outcome?.result === "rejected");
+          onAttemptChange(Math.max(data.letter?.attempt ?? 1, data.outcome?.attempt ?? 1));
+          if (data.letter) { setBody(data.letter.body); setId(data.letter.id); setAttempt(data.letter.attempt); }
+        }
       }).catch(() => { if (active) setMessage("Saved letters could not be loaded."); });
     return () => { active = false; };
   }, [workspace, caseRef, seller]);

@@ -31,3 +31,9 @@
 .document-checklist label { display: flex; gap: 8px; align-items: start; margin: 10px 0; }
 .document-checklist small { display: block; color: #586c62; }
 @media (max-width: 900px) { .letter-workspace { grid-template-columns: 1fr; gap: 0; } }
+.result-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 18px 0; }
+.result-stats article { padding: 14px; border: 1px solid #d9e2dd; border-radius: 10px; background: white; }
+.result-stats strong { display: block; font-size: 1.5rem; }
+.results-page table { width: 100%; border-collapse: collapse; }
+.results-page th, .results-page td { text-align: left; padding: 8px; border-bottom: 1px solid #d9e2dd; }
+.rate-bar { display: inline-block; max-width: 100px; height: 8px; margin-right: 8px; background: #45876c; border-radius: 4px; }

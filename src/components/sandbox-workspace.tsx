@@ -112,7 +112,7 @@ export function SandboxWorkspace() {
       <h2>Appeal for {seller.name}</h2><p>{current.notice_text}</p>
       <button className="outline-btn" disabled={busy} onClick={() => void draft()}>{poa ? "Regenerate draft" : "Draft appeal"}</button>
       {poa && <>
-        <section><h3>Recommendation</h3><p>{recommendation || "No prior recommendation is available."}</p></section>
+        <section><h3>Our recommendation</h3><p>{recommendation || "No prior recommendation is available."}</p></section>
         <h3>Root cause</h3><textarea value={poa.root_cause} onChange={(event) => setPoa({ ...poa, root_cause: event.target.value })}/>
         {(["corrective_actions", "preventive_measures"] as const).map((key) => <div key={key}>
           <h3>{key === "corrective_actions" ? "Corrective actions" : "Preventive measures"}</h3>

@@ -1,4 +1,5 @@
 "use client";
+import { BrandLogo } from "@/components/brand-logo";
 import { useEffect, useRef, useState } from "react";
 import { OutcomeDates, outcomeDatesValid } from "@/components/outcome-dates";
 import { sellerRecommendation } from "@/lib/seller-language";
@@ -115,7 +116,7 @@ export function SandboxWorkspace() {
   }
   function selectCase(id: string) { setSelected(id); setPoa(null); setMemory(null); setComparison(null); setEvidence([]); setReason(""); setMessage(""); setFactAnswers([]); setRecommendation(""); setRejected(false); setAttempt(1); setFiledAt(""); setDecidedAt(""); submission.current = null; }
   return <main className="intake-page">
-    <header className="sandbox-header"><a className="landing-brand" href="/">reinstate</a><nav><label className="judge-toggle"><input type="checkbox" checked={judge} onChange={(event) => { setJudge(event.target.checked); if (event.target.checked) void loadMemory(); else setComparison(null); }}/> Judge view</label><WorkspaceSwitch workspace="sandbox"/><a href="/results?workspace_id=sandbox">My results</a></nav></header>
+    <header className="sandbox-header"><a className="landing-brand" href="/"><BrandLogo/></a><nav><label className="judge-toggle"><input type="checkbox" checked={judge} onChange={(event) => { setJudge(event.target.checked); if (event.target.checked) void loadMemory(); else setComparison(null); }}/> Judge view</label><WorkspaceSwitch workspace="sandbox"/><a href="/results?workspace_id=sandbox">My results</a></nav></header>
     <p className="dialog-note">Demo build: shared sandbox, don't upload real account data.</p>
     <h1>Sandbox</h1>
     <p>Try a suspension appeal with synthetic data.</p>

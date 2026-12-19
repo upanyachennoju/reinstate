@@ -1,11 +1,12 @@
-import { ArrowLeft, ArrowUpRight, Layers3 } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import "../landing.css";
 import "./technical.css";
 
 export default function HowItWorks() {
   return <main className="landing technical-page">
     <header className="landing-nav">
-      <a className="landing-brand" href="/"><span><Layers3 size={19}/></span>reinstate</a>
+      <a className="landing-brand" href="/"><BrandLogo/></a>
       <nav aria-label="Main navigation"><a href="/demo">Demo workspace <ArrowUpRight size={14}/></a></nav>
     </header>
     <div className="technical-content">

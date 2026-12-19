@@ -2,8 +2,7 @@
 .landing-nav, .landing-footer { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .landing-nav { max-width: 1320px; margin: auto; padding: 22px clamp(22px, 5vw, 76px); }
 .landing-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 1.5rem; font-weight: 750; letter-spacing: -.06em; }
-.landing-brand span, .step-top span, .sheet-icon { display: grid; place-items: center; }
-.landing-brand span { width: 36px; height: 36px; border-radius: 11px; color: white; background: #245b43; }
+.step-top span, .sheet-icon { display: grid; place-items: center; }
 .landing-nav nav, .landing-footer a { display: flex; align-items: center; gap: 18px; }
 .landing-nav nav { font-size: .9rem; font-weight: 600; }
 .landing-nav-cta { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border: 1px solid #b8cbbd; border-radius: 9px; }

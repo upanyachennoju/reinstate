@@ -1,4 +1,5 @@
-import { ArrowRight, ArrowUpRight, FileText, Layers3, ListChecks, RotateCcw } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
+import { ArrowRight, ArrowUpRight, FileText, ListChecks, RotateCcw } from "lucide-react";
 import stats from "../../data/stats.json";
 import "./landing.css";
 
@@ -11,7 +12,7 @@ const steps = [
 export default function LandingPage() {
   return <main className="landing">
     <header className="landing-nav">
-      <a className="landing-brand" href="/"><span><Layers3 size={19}/></span>reinstate</a>
+      <a className="landing-brand" href="/"><BrandLogo/></a>
       <nav aria-label="Main navigation"><a href="/how-it-works">How it works</a><a href="/sandbox">Sandbox</a>
         <a className="landing-nav-cta" href="/demo">Demo workspace <ArrowUpRight size={15}/></a></nav>
     </header>

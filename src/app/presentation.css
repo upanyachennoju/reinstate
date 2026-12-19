@@ -104,3 +104,25 @@
 @media (max-width: 480px) {
   .outcome-date-grid { grid-template-columns: 1fr; }
 }
+
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #245b43;
+  white-space: nowrap;
+}
+.brand-logo-icon {
+  display: block;
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+.brand-logo-wordmark {
+  font-weight: 750;
+  letter-spacing: -.06em;
+}
+.topbar .brand-logo-icon {
+  width: 32px;
+  height: 32px;
+}

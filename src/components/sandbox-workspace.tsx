@@ -93,7 +93,7 @@ export function SandboxWorkspace() {
   }
   function selectCase(id: string) { setSelected(id); setPoa(null); setMemory(null); setEvidence([]); setReason(""); setMessage(""); setFactAnswers([]); setRecommendation(""); setRejected(false); setAttempt(1); setFiledAt(""); setDecidedAt(""); submission.current = null; }
   return <main className="intake-page">
-    <header className="sandbox-header"><strong>reinstate</strong><nav><a href="/">Demo workspace</a><span>Sandbox</span><a href="/results?workspace_id=sandbox">My results</a></nav></header>
+    <header className="sandbox-header"><a href="/">reinstate</a><nav><a href="/demo">Demo workspace</a><span>Sandbox</span><a href="/results?workspace_id=sandbox">My results</a></nav></header>
     <p className="dialog-note">Demo build: shared sandbox, don't upload real account data.</p>
     <h1>Sandbox</h1>
     <p>Try a suspension appeal with synthetic data.</p>

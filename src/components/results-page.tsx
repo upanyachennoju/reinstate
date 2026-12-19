@@ -25,7 +25,7 @@ export function ResultsPage({ workspace }: { workspace: WorkspaceId }) {
   const days = daysOffline !== "" && Number.isFinite(Number(daysOffline)) && Number(daysOffline) >= 0 ? Number(daysOffline) : null;
   const format = (value: number) => new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value);
   return <main className="intake-page results-page">
-    <header className="sandbox-header"><strong>reinstate</strong><a href={workspace === "demo" ? "/" : "/sandbox"}>Back to {workspace === "demo" ? "Demo" : "Sandbox"}</a></header>
+    <header className="sandbox-header"><a href="/">reinstate</a><a href={workspace === "demo" ? "/demo" : "/sandbox"}>Back to {workspace === "demo" ? "Demo" : "Sandbox"}</a></header>
     <h1>My results</h1>
     {workspace === "demo" && <p>Synthetic Demo history and recorded demo outcomes.</p>}
     {workspace === "sandbox" && <p>Shared Sandbox results.</p>}

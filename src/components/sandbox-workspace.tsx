@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { OutcomeDates, outcomeDatesValid } from "@/components/outcome-dates";
 import { sellerRecommendation } from "@/lib/seller-language";
 import { WorkspaceSwitch } from "./workspace-switch";
 import type { SellerRow } from "@/lib/repository";
@@ -152,10 +153,9 @@ export function SandboxWorkspace() {
         <label>What was sent<select value={style} onChange={(event) => setStyle(event.target.value as typeof style)}>
           <option value="generic_template">Generic template</option><option value="structured_poa">Structured plan</option>
         </select></label>
-        <label>Filed date, if known<input type="date" value={filedAt} onChange={(event) => setFiledAt(event.target.value)}/></label>
-        <label>Decision date, if known<input type="date" value={decidedAt} onChange={(event) => setDecidedAt(event.target.value)}/></label>
-        <button className="outline-btn" disabled={busy} onClick={() => void record("rejected")}>Rejected</button>{" "}
-        <button className="submit-btn" disabled={busy} onClick={() => void record("reinstated")}>Reinstated</button>
+        <OutcomeDates filedAt={filedAt} decidedAt={decidedAt} onFiledChange={setFiledAt} onDecidedChange={setDecidedAt}/>
+        <button className="outline-btn" disabled={busy || !outcomeDatesValid(filedAt, decidedAt)} onClick={() => void record("rejected")}>Rejected</button>{" "}
+        <button className="submit-btn" disabled={busy || !outcomeDatesValid(filedAt, decidedAt)} onClick={() => void record("reinstated")}>Reinstated</button>
       </>}
       {judge && <section className="judge-panel"><h3>Technical details</h3><button className="outline-btn" onClick={() => void loadMemory()}>Refresh memory</button>{" "}<button className="outline-btn" disabled={comparing} onClick={() => void compareDrafts()}>Compare memory OFF / ON</button><p>Banks: sandbox-seller-{seller.slug}, sandbox-lessons</p><pre>{JSON.stringify({ memory, citations: poa?.citations }, null, 2)}</pre>{comparison && <div className="compare-grid">{(["off", "on"] as const).map((mode) => <div className="compare-column" key={mode}><h4>Memory {mode.toUpperCase()}</h4><p>{comparison[mode].root_cause}</p><ul>{comparison[mode].corrective_actions.map((item, i) => <li key={i}>{item}</li>)}</ul></div>)}</div>}</section>}
     </section>}

@@ -4,6 +4,7 @@ import { Activity, ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, CircleHe
 import { notices, sellers, type POA, baseMemory } from "@/lib/mock-data";
 import { Switch } from "@/components/ui/switch";
 import { MarkdownContent } from "@/components/ui/markdown-content";
+import { OutcomeDates, outcomeDatesValid } from "@/components/outcome-dates";
 import { FactsPanel } from "@/components/facts-panel";
 import { LetterPanel } from "@/components/letter-panel";
 import { DocumentChecklist } from "@/components/document-checklist";
@@ -162,7 +163,32 @@ export default function Home() {
               rejected={lastRejected} noticeText={selectedNotice.text} onDraft={setPoa} onAttemptChange={setAttempt} onRejectedChange={setLastRejected}/>
             <DocumentChecklist available={selectedSeller.evidenceOnFile} recommended={suggestedDocuments(poa.violation_type, poa.evidence_checklist)} selected={attachedEvidence} onChange={setAttachedEvidence} counts={draftWhy?.documentCounts ?? {}}/>
           </div>}
-          <div className="outcome-card"><div className="outcome-heading"><div><strong>Record outcome</strong><span>Help improve future drafts</span></div><span className="optional">OPTIONAL</span></div><div className="outcome-dates"><label>Filed date, if known <input type="date" value={filedAt} onChange={e => setFiledAt(e.target.value)}/></label><label>Decision date, if known <input type="date" value={decidedAt} onChange={e => setDecidedAt(e.target.value)}/></label></div><textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Add a reason or notes about the outcome…"/><div className="outcome-options"><fieldset><legend>What was sent</legend><label><input type="radio" name="outcome-style" value="generic_template" checked={outcomeStyle === "generic_template"} onChange={() => setOutcomeStyle("generic_template")}/><span>Generic template</span></label><label><input type="radio" name="outcome-style" value="structured_poa" checked={outcomeStyle === "structured_poa"} onChange={() => setOutcomeStyle("structured_poa")}/><span>Structured plan</span></label></fieldset></div><div className="outcome-buttons">{outcomeSaved && <span className="outcome-saved">{outcomeSaved}</span>}<button className="reject-btn" disabled={outcomeSaving} onClick={() => void recordOutcome("rejected")}><ThumbsDown size={15}/> Rejected</button><button className="reinstate-btn" disabled={outcomeSaving} onClick={() => void recordOutcome("reinstated")}><ThumbsUp size={15}/> Reinstated</button></div></div>
+          <div className="outcome-card">
+            <div className="outcome-heading">
+              <div><strong>Record outcome</strong><span>Help improve future drafts</span></div>
+              <span className="optional">OPTIONAL</span>
+            </div>
+            <OutcomeDates filedAt={filedAt} decidedAt={decidedAt} onFiledChange={setFiledAt} onDecidedChange={setDecidedAt}/>
+            <textarea value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Add a reason or notes about the outcome…"/>
+            <div className="outcome-options">
+              <fieldset>
+                <legend>What was sent</legend>
+                <label>
+                  <input type="radio" name="outcome-style" value="generic_template" checked={outcomeStyle === "generic_template"} onChange={() => setOutcomeStyle("generic_template")}/>
+                  <span>Generic template</span>
+                </label>
+                <label>
+                  <input type="radio" name="outcome-style" value="structured_poa" checked={outcomeStyle === "structured_poa"} onChange={() => setOutcomeStyle("structured_poa")}/>
+                  <span>Structured plan</span>
+                </label>
+              </fieldset>
+            </div>
+            <div className="outcome-buttons">
+              {outcomeSaved && <span className="outcome-saved">{outcomeSaved}</span>}
+              <button className="reject-btn" disabled={outcomeSaving || !outcomeDatesValid(filedAt, decidedAt)} onClick={() => void recordOutcome("rejected")}><ThumbsDown size={15}/> Rejected</button>
+              <button className="reinstate-btn" disabled={outcomeSaving || !outcomeDatesValid(filedAt, decidedAt)} onClick={() => void recordOutcome("reinstated")}><ThumbsUp size={15}/> Reinstated</button>
+            </div>
+          </div>
         </article>
         <aside hidden={!judgeView || !showMemory} className={`memory-panel ${showMemory ? "" : "panel-hidden"}`}><div className="memory-panel-head"><div><div className="eyebrow">REINSTATE MEMORY</div><h3>What we’ve learned</h3></div><button className="icon-button" onClick={() => setShowMemory(false)}><X size={16}/></button></div>{memoryError && <div className={`consolidating ${memoryError.startsWith("Memory is busy") ? "memory-busy" : "memory-error"}`}>{memoryError}</div>}{memory.consolidating && <div className="consolidating"><span className="spinner small"/> Consolidating new outcome…</div>}<div className="panel-section"><div className="panel-label"><Layers3 size={14}/> BANKS</div><div>{selectedSeller.id}</div><div>appeal-lessons</div></div><div className="panel-section citations-section"><div className="panel-label"><BookOpen size={14}/> DRAFT CITATIONS <span>{poa?.citations.length ?? 0}</span></div>{poa?.citations.length ? poa.citations.map((citation) => <div className="citation-card" key={citation.memory_id}><div className="citation-id">{citation.memory_id}<span>{citation.bank}</span></div><p>{citation.fact}</p></div>) : <div className="empty-citations">{memoryOn ? "No memories cited in this draft." : "Memory is off; this draft has no citations."}</div>}</div><div className="panel-section"><div className="panel-label"><Activity size={14}/> WHAT WE'VE LEARNED <span>{memory.observations.length}</span></div>{memory.observations.map((o) => <ObservationRow key={`${o.bank}:${o.id}`} observation={o}/>)}</div><div className="panel-section model-section"><div className="panel-label"><Lightbulb size={14}/> MENTAL MODEL</div><div className="model-card"><strong>Inauthentic item appeals</strong><MarkdownContent text={memory.mental_model} className="model-markdown"/><span>Updated from synthetic history</span></div></div><div className="panel-section retained-section"><div className="panel-label"><Clock3 size={14}/> RECENTLY RETAINED</div>{memory.recent_items.slice(0, 3).map((item, i) => <div className="retained" key={i}><div className="retained-icon"><MessageSquareText size={14}/></div><span>{item}</span></div>)}</div><div className="panel-footer"><span className="green-dot"/> Synthetic memory · Demo data</div></aside>
         {judgeView && !showMemory && <button className="show-panel" onClick={() => setShowMemory(true)}><BookOpen size={15}/> Memory</button>}

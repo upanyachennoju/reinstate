@@ -13,14 +13,14 @@ export default function LandingPage() {
     <header className="landing-nav">
       <a className="landing-brand" href="/"><span><Layers3 size={19}/></span>reinstate</a>
       <nav aria-label="Main navigation"><a href="/how-it-works">How it works</a><a href="/sandbox">Sandbox</a>
-        <a className="landing-nav-cta" href="/app">Demo workspace <ArrowUpRight size={15}/></a></nav>
+        <a className="landing-nav-cta" href="/demo">Demo workspace <ArrowUpRight size={15}/></a></nav>
     </header>
     <section className="landing-hero">
       <div className="hero-copy">
         <div className="landing-kicker"><span/> SELLER APPEALS</div>
         <h1>Appeals that get smarter with every win and loss</h1>
         <p>A suspension can stop sales on affected listings the same day. In the sample, most rejected appeals were generic letters.</p>
-        <a className="landing-cta" href="/app">Try it with a sample suspension <ArrowRight size={18}/></a>
+        <a className="landing-cta" href="/demo">Try it with a sample suspension <ArrowRight size={18}/></a>
         <small>Explore the synthetic Demo workspace</small>
       </div>
       <div className="hero-illustration" aria-hidden="true">

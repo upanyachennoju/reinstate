@@ -1,152 +1,164 @@
 # Reinstate
 
-Reinstate is a seller appeal workspace for Amazon suspension notices. It helps a seller review a notice, prepare a Plan of Action (POA), check supporting documents, and record the decision. Past outcomes can inform later drafts through Hindsight memory.
+**Appeals that get smarter with every win and loss.**
 
-**This is a demo build.** The Demo workspace uses fictional data. The Sandbox is shared by all visitors and has no sign-in. Use synthetic data only. A person reviews and submits any appeal to Amazon outside Reinstate.
+Reinstate helps Amazon sellers and appeal agencies respond to suspension notices. It drafts a Plan of Action from what has actually worked before, and it learns from every outcome you record, so the next appeal is better than the last.
 
-## Explore the app
+Built for **Hack With Hyderabad 4.0** with [Hindsight](https://hindsight.vectorize.io/) memory.
 
-| Page | Purpose |
-| --- | --- |
-| `/` | Landing page and entry point |
-| `/demo` | Sample sellers, notices, drafts, outcomes, and memory comparison |
-| `/sandbox` | Shared workspace for creating sellers and managing synthetic suspensions |
-| `/sandbox/new-suspension` | Paste or upload a notice and review its extracted fields |
-| `/results?workspace_id=demo` | Recorded results for Demo |
-| `/results?workspace_id=sandbox` | Recorded results for Sandbox |
-| `/how-it-works` | Explanation of the memory workflow |
+> **Live demo:** `TODO: add URL`
+> **Demo video:** `TODO: add URL`
+>  **Article:** `TODO: add URL` 
+> **Post:** `TODO: add URL`
 
-## Requirements
+> **All data is synthetic.** The sellers, notices and outcomes are fictional, and the notices only imitate the style of Amazon emails. Win rates shown in the app are sample data, not real Amazon statistics. Reinstate never submits anything to Amazon and cannot promise reinstatement.
 
-- Node.js 22 or newer and npm
-- A Groq API key with access to the models configured in `src/lib/groq.ts`
-- A Hindsight Cloud API key and the correct service URL for your account
-- A Supabase project with Postgres and Storage for saved outcomes, letters, and the shared Sandbox
+---
 
-## Local setup
+## The problem
 
-1. Install dependencies and create a local environment file.
+When Amazon suspends a listing or an account, sales stop the same day. The seller has to file an appeal, usually a Plan of Action covering root cause, corrective actions and preventive measures, often with supporting documents.
 
-   ```bash
-   npm install
-   cp .env.example .env.local
-   ```
+Most appeals fail because they are generic letters. The sellers and agencies who win know which documents and wording work for which violation, but that knowledge lives in someone's head and sent-mail folder. It is never recorded, and it leaves when they do.
 
-2. Add the following values to `.env.local`. Use the server key from your own Supabase project. The legacy service-role key can be used in place of the secret key.
+## What Reinstate does
 
-   ```dotenv
-   GROQ_API_KEY=
-   HINDSIGHT_API_KEY=
-   HINDSIGHT_BASE_URL=https://api.hindsight.ai
-   SUPABASE_URL=
-   SUPABASE_SECRET_KEY=
-   # Alternative to SUPABASE_SECRET_KEY
-   SUPABASE_SERVICE_ROLE_KEY=
-   SUPABASE_STORAGE_BUCKET=suspension-notices
-   ```
+1. **Paste your notice.** Review the parsed fields (ASIN, violation type, dates) and correct anything.
+2. **Get a plan built from your history.** The draft cites what happened on past appeals, and shows which documents worked before.
+3. **Fill in the facts and edit the letter.** Anything the app cannot know is left as a visible blank. It never invents facts.
+4. **Submit to Amazon yourself.** A human reviews and files every appeal.
+5. **Record the result.** Mark it Reinstated or Rejected, and say which documents you sent. The next draft uses it.
 
-   Keep these values in the server environment. Do not commit `.env.local` or put server keys in browser variables. Confirm the Hindsight URL with your account settings.
+If an appeal is rejected, paste Amazon's reason and Reinstate drafts an attempt-2 letter that uses the rejection and the memory built so far.
 
-3. In the Supabase SQL editor, apply the files in `supabase/migrations/` in filename order:
+### Two workspaces
 
-   - `202612190001_workspaces.sql` creates workspaces, sellers, documents, cases, uploads, and outcomes.
-   - `202612190002_case_work.sql` adds facts, letters, and outcome dates.
-   - `202612190003_sent_outcomes.sql` supports references to synthetic Demo notices and appeal attempts.
+| Workspace | Purpose |
+|---|---|
+| **Demo** | Read-only synthetic data for the guided walkthrough. Safe to reset. |
+| **Sandbox** | A shared space where you can paste your own sample notices and record outcomes. |
 
-   Create a **private** Storage bucket named `suspension-notices`, or set `SUPABASE_STORAGE_BUCKET` to your bucket name. The app stores confirmed notice uploads there.
+There is no sign-in in this version, so the Sandbox is shared. **Do not upload real account data.**
 
-4. Seed the Demo memory banks, then start the app.
+---
 
-   ```bash
-   npm run seed
-   npm run dev
-   ```
+## How Hindsight memory is used
 
-5. Open the URL printed by Next.js, usually [http://localhost:3000](http://localhost:3000/). If that port is occupied, Next.js may select another one.
+Memory is the core of the product. Everything that should make the next draft smarter goes into Hindsight.
 
-Hindsight consolidation can take time after seeding. Wait for the operations to finish before rehearsing the memory comparison. Demo pages read the synthetic notice and seller files directly. Saving outcomes, facts, and letters also requires the database configuration above.
+```mermaid
+flowchart LR
+  N[Suspension notice] --> R[Recall: this seller's history]
+  N --> F[Reflect: lessons across sellers]
+  R --> D[Draft with cited memories]
+  F --> D
+  D --> L[Editable letter]
+  L --> O[Seller records the outcome]
+  O --> W[Retain to seller bank and lessons bank]
+  W --> R
+  W --> F
+```
 
-## Demo workflow
+**Banks.** One Hindsight bank per seller, plus a shared `appeal-lessons` bank for patterns across sellers. The Sandbox uses its own banks, so user data never enters the Demo story.
 
-1. Open Demo workspace and choose Krishna Electronics' inauthentic-item notice.
-2. Generate and review the draft. Use **Judge view** to inspect memory citations, observations, and the mental model.
-3. Record a rejection with the reason from `data/demo_outcomes.json`. Select the appeal style and documents actually sent. Filed and decision dates are optional.
-4. Select Sundari Textiles' inauthentic-item notice. Review the new draft and any cited lessons. Record the sample reinstatement.
-5. Use **Compare drafts** in Judge view to inspect Memory OFF and ON drafts. Available citations depend on the seeded history and consolidation state.
+**What is retained.** Short outcome sentences, not transcripts: the violation type, the attempt number, the POA style (generic template or structured), the documents attached, the result and the reason. Each carries context tags and a timestamp. Every outcome is written **twice**, to the seller bank and to the lessons bank. The second write is what lets one seller's rejection help another seller's next appeal.
 
-See [DEMO_SCRIPT.md](DEMO_SCRIPT.md) for the presenter walkthrough and [data/README.md](data/README.md) for the synthetic dataset design.
+**Recall and reflect.** `recall` on the seller's bank answers "what has happened with this seller's earlier claims of this type?". `reflect` on the lessons bank answers "what evidence and structure get this violation type reinstated?". The draft cites the real memory IDs it used.
 
-## Sandbox workflow
+**Observations with history.** Hindsight consolidates outcomes into beliefs with evidence counts. The seed data contains a deliberate belief change: warehouse QC photos alone reinstated 3 of 3 used-as-new appeals before October 2026, then lost 0 of 2 from October onward. The history view shows the belief shifting.
 
-1. Open **Sandbox** from the workspace switcher. A new installation starts with no Sandbox sellers or suspensions.
-2. Create a seller with a name, category, and the document names available to that seller.
-3. Select **New suspension**. Paste notice text or upload a `.txt`, `.eml`, or text PDF file up to 2 MB. Image recognition is not supported.
-4. Review the extracted ASIN, product, date, complaint count, violation type, seller, and notice text. Correct missing or ambiguous fields before confirming.
-5. Open the saved suspension, draft an appeal, answer the facts questions, and select the documents actually attached.
-6. Generate and review the letter. After a rejection, enter Amazon's feedback to prepare another attempt.
-7. Record the outcome and optional dates. Open **My results** to see recorded outcomes and timing.
+**Mission and directives.** Each bank has a mission and hard rules, for example: never cite evidence the seller does not have on file, never invent invoice numbers or ASINs, and always say plainly when there is no history for a violation type.
 
-Sandbox is shared across visitors. Avoid real account information and documents. Demo and Sandbox use separate workspace records and memory banks.
+**Memory on and off.** A toggle and a Compare view show the same notice drafted without memory (generic) and with memory (grounded and cited).
 
-## How the pieces fit together
+### Why this is not just a vector search
 
-- **Next.js and React** render the landing page, workspaces, results, and API routes. Tailwind and CSS provide the styling.
-- **Groq** generates structured drafts and letters. Zod validates the returned JSON. The app checks product and ASIN references and asks for a corrected response when needed.
-- **Hindsight** stores retained facts and outcomes. Recall retrieves seller history, and reflect summarizes patterns from the workspace's lessons bank. Observations and their history can be inspected in Judge view.
-- **Supabase** stores workspace records, confirmed notices, document names, facts, letters, outcomes, and uploaded files. Results are calculated from stored records.
+A vector store can find text that looks like your notice. It cannot revise a belief after a rejection, count how often a document combination won, notice that a pattern stopped working, or refuse to cite a document the seller does not have. Round 1 of the demo creates memory live: an appeal is rejected and recorded, and Round 2 for a different seller is drafted with that lesson, with citations.
 
-Demo uses the seller banks listed in `data/bank_config.json` and `appeal-lessons`. Sandbox uses `sandbox-seller-<slug>` and `sandbox-lessons`. Recording an outcome retains a short summary in the seller and lessons banks. A human remains responsible for checking the draft and its evidence.
+### Memory versus database
 
-## Seed and reset Demo memory
+| Hindsight (learning) | Supabase (records and files) |
+|---|---|
+| Outcomes, recall, reflect, observations, recommendations, attempt-2 letters | Notices, uploaded files, seller profiles, document checklists, facts answers, letters, raw outcome list for the results page |
+
+Nothing that should make drafts smarter lives only in the database.
+
+---
+
+## Demo walkthrough
+
+1. Open the app and select **Try it with a sample suspension**.
+2. **Round 1:** an inauthentic-item notice for Krishna Electronics. There is no history for this type, and the draft says so. Record **Rejected**. The memory panel updates.
+3. **Round 2:** the same violation type for Sundari Textiles. The plan now cites the Round 1 rejection and patterns from other violation types, and the document checklist shows counts.
+4. Switch memory **off** (or use Compare) to see the generic draft next to the grounded one.
+5. Record **Reinstated** and watch the observation and its evidence count update.
+
+Full script: [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md).
+
+---
+
+## Tech stack
+
+- **App:** Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui
+- **Memory:** Hindsight Cloud
+- **LLM:** Groq. Primary `openai/gpt-oss-20b`, with `qwen/qwen3.8-27b` as the fallback on rate limits (check `src/lib/groq.ts` for the models currently configured)
+- **Records and files:** Supabase (Postgres and storage), server-side access only
+- **Hosting:** Vercel
+
+## Run Reinstate locally
+
+You need Node.js 22+, npm, and credentials for Groq, Hindsight Cloud and Supabase.
+
+```bash
+npm install
+cp .env.example .env.local
+```
+
+Fill in `.env.local`, then finish the Supabase setup below. Seed the Demo memory and start the dev server:
+
+```bash
+npm run seed
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000), or the URL Next.js prints.
+
+### Service configuration
+
+1. **Groq:** create an API key at [console.groq.com](https://console.groq.com). The free tier has tight per-minute and per-day token limits, so the app retries on rate limits and falls back to a second model.
+2. **Hindsight Cloud:** create an account at [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io) and an API key. Hackathon participants can add promo code `MEMHACK1218` under billing.
+3. **Supabase:** create a project, then run the SQL migrations and create the storage bucket the app expects. `TODO: list the migration file path and bucket name from the repo.`
+
+Use `.env.example` for the exact variable names. Keep secrets in `.env.local` only, never commit them, and keep the Supabase service-role key on the server.
+
+### Reseeding for a clean demo
 
 ```bash
 npm run seed
 ```
 
-This configures the Demo banks and retains the items in `data/seed_items.json` in chronological order.
+Wait a few minutes for Hindsight to finish consolidating before a demo run. The seeded history has no `inauthentic` outcomes on purpose, so Round 1 starts empty.
 
-For a fresh Demo memory run:
+## Data
 
-```bash
-npm run seed:reset
-```
+All files in [`data/`](data/) are synthetic: 3 sellers, 36 historical appeals (16 reinstated), 9 incoming notices, and the seed items loaded into Hindsight. See [`data/README.md`](data/README.md) for the design choices. In the sample data, generic template appeals are reinstated 7% of the time and structured, evidence-backed appeals 68%.
 
-**The reset deletes the configured Demo Hindsight banks before recreating them.** It does not clear Supabase outcomes, letters, or Sandbox records. Check the configured Hindsight account before running it. Wait for consolidation afterward.
+## Known limits
 
-## Development and verification
+- **Shared Sandbox, no sign-in.** Anyone with the link sees the same Sandbox data. Do not upload real account data.
+- **Groq free-tier limits.** Heavy use can hit rate limits. The app retries and falls back, but a daily cap can still stop drafts.
+- **Text only.** No OCR or screenshot parsing.
+- **Nothing is auto-submitted.** The seller files the appeal on Amazon and records the result.
+- **Not legal or account advice.** Reinstate cannot predict or promise Amazon's decision.
 
-```bash
-npm run build
-npx tsc --noEmit
-npx tsx --test tests/*.test.ts
-```
+## Roadmap
 
-To run the production build locally, use `npm run start` after building. Next.js writes development and production output to `artifacts/next-dev/` and `artifacts/next-build/` respectively. These generated files are ignored by Git.
+- Sign-in with per-user workspaces and Row Level Security (the `workspace_id` column is already on every record)
+- Past-appeals CSV import, so a seller starts with memory on day one
+- Import notices from Seller Central, if Amazon allows it
+- Screenshot and scanned-notice parsing
+- More violation types, and agency views across many accounts
 
-## Project layout
+## Project docs
 
-| Location | Contents |
-| --- | --- |
-| `src/app/` | Pages, layouts, styles, and API routes |
-| `src/app/api/appeal/` | Draft generation and memory grounding |
-| `src/app/api/intake/` | Notice extraction, review, and confirmation |
-| `src/app/api/letter/` | Letter generation and editing |
-| `src/app/api/outcome/` | Outcome recording and memory retention |
-| `src/app/api/memory/` | Memory data and observation history |
-| `src/app/api/results/` | Recorded result data |
-| `src/components/` | Workspace forms, document checklist, facts, and letter panels |
-| `src/lib/` | Service clients, schemas, prompts, workspace data access, and validation |
-| `data/` | Synthetic sellers, notices, appeals, seed items, and bank settings |
-| `scripts/seed.ts` | Demo bank setup and reseeding |
-| `supabase/migrations/` | Database schema migrations |
-| `tests/` | Regression tests for letters, results, and notice parsing |
-
-## Troubleshooting
-
-- **Sandbox storage is unavailable** — Check the Supabase URL, server key, migrations, and private bucket.
-- **No memory appears** — Check the Hindsight key and URL, seed the Demo banks, and allow consolidation to finish. New Sandbox sellers have no history initially.
-- **A model request fails or is rate limited** — Check the Groq key, model availability, and account limits. Wait before regenerating.
-- **A date is rejected** — The decision date must be on or after the filed date. Either date can be left blank if unknown.
-- **The wrong screen opens** — Use `/` for the landing page, `/demo` for the sample workspace, and `/sandbox` for the shared workspace.
-
-For product behavior and scope, see [SPEC.md](SPEC.md) and [PRODUCT_PLAN.md](PRODUCT_PLAN.md).
+[`SPEC.md`](SPEC.md) · [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md) · [`PRODUCT_PLAN.md`](PRODUCT_PLAN.md) · [`data/README.md`](data/README.md)

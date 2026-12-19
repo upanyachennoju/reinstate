@@ -94,7 +94,16 @@ export default function Home() {
       escalation: decodeURIComponent(response.headers.get("x-reinstate-escalation") ?? ""),
     } satisfies DraftWhy };
   }
-  async function draft(memoryValue = memoryOn) { setLoading(true); setDraftError(""); setDraftWhy(null); try { const result = await requestDraft(memoryValue); setPoa(result.poa); setDraftWhy(result.why); } catch (error) { setPoa(null); setDraftError("Could not draft the plan. Please try again."); } finally { setLoading(false); } }
+  async function draft(memoryValue = memoryOn) {
+    setLoading(true); setDraftError(""); setDraftWhy(null);
+    try {
+      const result = await requestDraft(memoryValue);
+      setPoa(result.poa); setDraftWhy(result.why);
+    } catch (error) {
+      setPoa(null);
+      setDraftError(error instanceof Error ? error.message : "Could not draft the plan. Please try again.");
+    } finally { setLoading(false); }
+  }
   async function compareDrafts() {
     const seller = sellerId;
     const notice = selectedNotice;

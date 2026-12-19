@@ -27,11 +27,16 @@ export async function POST(request: Request) {
     await repository(workspace).saveFacts(ref, facts);
     const answered = facts.filter((fact) => fact.answer.trim());
     if (answered.length) {
-      await ensureWorkspaceBanks(workspace, context.seller.bank);
-      await retainItem(context.seller.bank, "Confirmed case facts: " + answered.map((fact) => fact.question + " " + fact.answer.trim()).join(" | "), {
-        context: "kind=case_facts; case=" + ref, timestamp: new Date(), documentId: "case-facts-" + ref,
-      });
+      try {
+        await ensureWorkspaceBanks(workspace, context.seller.bank);
+        await retainItem(context.seller.bank, "Confirmed case facts: " + answered.map((fact) => fact.question + " " + fact.answer.trim()).join(" | "), {
+          context: "kind=case_facts; case=" + ref, timestamp: new Date(), documentId: "case-facts-" + ref,
+        });
+      } catch (error) {
+        console.error("Case facts saved but memory sync failed", error instanceof Error ? error.name : "Unknown error");
+        return NextResponse.json({ saved: true, memorySynced: false });
+      }
     }
-    return NextResponse.json({ saved: true });
+    return NextResponse.json({ saved: true, memorySynced: true });
   } catch { return NextResponse.json({ message: "Could not save or retain these facts. Please retry." }, { status: 503 }); }
 }

@@ -46,7 +46,11 @@ export function FactsPanel({ workspace, caseRef, actions, onSaved }: {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "Could not save facts.");
-      setLoaded(true); setMessage("Facts saved."); onSaved?.(facts);
+      setLoaded(true);
+      setMessage(data.memorySynced === false
+        ? "Facts saved. Memory sync is unavailable; save again to retry syncing."
+        : "Facts saved.");
+      onSaved?.(facts);
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not save facts."); }
     finally { setBusy(false); }
   }

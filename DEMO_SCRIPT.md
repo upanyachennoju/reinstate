@@ -1,22 +1,16 @@
-# Reinstate: demo script (about 60 seconds)
+# Reinstate demo guide
 
-All data on screen is synthetic. Say so once.
+Use synthetic data only. Start at `/` and select **Try it with a sample suspension**.
 
-**0:00-0:10, the stakes**
-"When Amazon suspends a seller, revenue stops the same day. Most appeals fail because they are template letters. The agencies that win remember what worked. We built that memory."
+1. In Demo workspace, turn on **Judge view**. Choose Krishna Electronics and the inauthentic-item notice. Show **Based on your history** and **Our recommendation**. The available history depends on the seed state.
+2. Record a rejection with the reason “No supplier invoice; generic root cause.” Open the technical panel to inspect any new observation or supporting facts once consolidation finishes.
+3. Choose Sundari Textiles and the matching notice. Show the draft's cited memory IDs and the recommendation. Record a reinstatement after reviewing the sample draft.
+4. Select **Compare drafts** in Judge view to inspect the memory OFF and ON drafts side by side. Open an observation's **History** when available.
+5. Close Judge view to return to the seller-facing screens. Use the header switch to visit Sandbox and return to Demo.
 
-**0:10-0:25, Round 1: the failure**
-Open Krishna Electronics, "inauthentic item" notice. Memory is ON, but there is no history for this type. Reinstate drafts a POA and says on screen: "No prior outcomes for this violation type." Click **Rejected** with the reason "no supplier invoice, generic root cause." The memory panel updates: a new observation appears with evidence count 1.
+## Rehearsal
 
-**0:25-0:45, Round 2: the turn**
-Open Sundari Textiles, same violation type. Reinstate recalls the rejection and reflects on the lessons bank. The new POA includes a root cause, dated supplier invoices and a process fix. The citations sidebar points to the memory IDs it used. Click **Reinstated**. The observation's evidence count and history update.
-
-**0:45-0:60, the proof**
-Flip Memory OFF: the generic draft appears next to the grounded one. Point to the observation history and the cited IDs: "A vector DB could find similar text. It could not change its belief after a rejection. Without Hindsight this is a template generator. With it, every outcome is working for us."
-
-## Rehearsal checklist
-- [ ] Seed script run; banks contain the history; `inauthentic` has no lessons yet
-- [ ] Round 1 then Round 2 timed end to end, twice
-- [ ] Consolidation delay measured; "consolidating..." indicator shown if slow
-- [ ] Fallback video recorded in case of venue Wi-Fi problems
-- [ ] Answers ready: "Is this against Amazon's ToS?" (drafting assistant, human reviews and submits); "How is this different from ChatGPT?" (point at observation history and cited IDs)
+- Run the seed script before recording and confirm the intended starting history.
+- Check both rounds, comparison and consolidation timing with the configured services. Record a fallback video if the venue connection is unreliable.
+- A human reviews and submits any real appeal. Reinstate does not submit to Amazon.
+- Explain that similarity search retrieves related text while Hindsight also supplies reflected patterns and consolidated observations. Show the returned sources in Judge view.

@@ -24,7 +24,7 @@ export function FactsPanel({ workspace, caseRef, actions, onSaved }: {
           ...fact, answer: saved.get(fact.id)?.question === fact.question ? saved.get(fact.id)?.answer ?? "" : "",
         }));
         setFacts(merged); setLoaded(true); onSaved?.(merged);
-      }).catch(() => { if (active) setMessage("Facts could not be loaded. Check the database connection."); });
+      }).catch(() => { if (active) setMessage("Could not load saved facts. Please try again."); });
     return () => { active = false; };
     // The question set changes when the draft changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps

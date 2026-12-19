@@ -43,7 +43,7 @@ export function LetterPanel({ workspace, caseRef, seller, draft, facts, document
             attempt: 2, rejection_message: rejectionMessage }),
         });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Could not recall the second attempt.");
+        if (!response.ok) throw new Error("Could not prepare the second attempt. Please try again.");
         nextDraft = data as POA; onDraft(nextDraft);
       }
       const response = await fetch("/api/letter", {

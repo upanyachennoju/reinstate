@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { sellerRecommendation } from "@/lib/seller-language";
+import { WorkspaceSwitch } from "./workspace-switch";
 import type { SellerRow } from "@/lib/repository";
 import type { POA } from "@/lib/mock-data";
 import { SellerForm } from "./seller-form";
@@ -42,7 +43,7 @@ export function SandboxWorkspace() {
     let active = true;
     fetch("/api/sandbox/cases?workspace_id=sandbox").then(async (response) => {
       const data = await response.json();
-      if (!response.ok) throw new Error(data.message);
+      if (!response.ok) throw new Error("Could not load Sandbox. Please try again.");
       if (!active) return;
       setCases(data.cases); setSellers(data.sellers);
       setSelected(new URLSearchParams(window.location.search).get("case") || "");
@@ -59,7 +60,7 @@ export function SandboxWorkspace() {
         body: JSON.stringify({ workspace_id: "sandbox", case_id: current.id, seller: seller.id, noticeText: current.notice_text, memory: true }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Could not draft the appeal.");
+      if (!response.ok) throw new Error("Could not draft the appeal. Please try again.");
       setPoa(data);
       setRecommendation(decodeURIComponent(response.headers.get("x-reinstate-strategy") ?? ""));
       try { setDocumentCounts(JSON.parse(decodeURIComponent(response.headers.get("x-reinstate-document-counts") ?? "%7B%7D"))); } catch { setDocumentCounts({}); }
@@ -79,7 +80,7 @@ export function SandboxWorkspace() {
           filed_at: filedAt || null, decided_at: decidedAt || null }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Could not record the outcome.");
+      if (!response.ok) throw new Error("Could not record the outcome. Please try again.");
       submission.current = null;
       setMessage("Outcome recorded."); setReason(""); setEvidence([]); setMemory(data); setRejected(result === "rejected");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not record the outcome."); }
@@ -107,13 +108,13 @@ export function SandboxWorkspace() {
     try {
       const response = await fetch("/api/memory?workspace_id=sandbox&seller=" + encodeURIComponent(seller.id));
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Could not load memory.");
+      if (!response.ok) throw new Error("Could not load technical details.");
       setMemory(data);
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not load memory."); }
   }
   function selectCase(id: string) { setSelected(id); setPoa(null); setMemory(null); setComparison(null); setEvidence([]); setReason(""); setMessage(""); setFactAnswers([]); setRecommendation(""); setRejected(false); setAttempt(1); setFiledAt(""); setDecidedAt(""); submission.current = null; }
   return <main className="intake-page">
-    <header className="sandbox-header"><a href="/">reinstate</a><nav><label className="judge-toggle"><input type="checkbox" checked={judge} onChange={(event) => { setJudge(event.target.checked); if (event.target.checked) void loadMemory(); else setComparison(null); }}/> Judge view</label><a href="/demo">Demo workspace</a><span>Sandbox</span><a href="/results?workspace_id=sandbox">My results</a></nav></header>
+    <header className="sandbox-header"><a className="landing-brand" href="/">reinstate</a><nav><label className="judge-toggle"><input type="checkbox" checked={judge} onChange={(event) => { setJudge(event.target.checked); if (event.target.checked) void loadMemory(); else setComparison(null); }}/> Judge view</label><WorkspaceSwitch workspace="sandbox"/><a href="/results?workspace_id=sandbox">My results</a></nav></header>
     <p className="dialog-note">Demo build: shared sandbox, don't upload real account data.</p>
     <h1>Sandbox</h1>
     <p>Try a suspension appeal with synthetic data.</p>
@@ -149,7 +150,7 @@ export function SandboxWorkspace() {
         </div>
         <h3>Record outcome</h3><label>Reason<textarea value={reason} onChange={(event) => setReason(event.target.value)}/></label>
         <label>What was sent<select value={style} onChange={(event) => setStyle(event.target.value as typeof style)}>
-          <option value="generic_template">Generic template</option><option value="structured_poa">Structured POA</option>
+          <option value="generic_template">Generic template</option><option value="structured_poa">Structured plan</option>
         </select></label>
         <label>Filed date, if known<input type="date" value={filedAt} onChange={(event) => setFiledAt(event.target.value)}/></label>
         <label>Decision date, if known<input type="date" value={decidedAt} onChange={(event) => setDecidedAt(event.target.value)}/></label>

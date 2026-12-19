@@ -1,16 +1,12 @@
-"use client";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Activity, ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, CircleHelp, Clock3, Copy, FileCheck2, FileText, Inbox, Layers3, Lightbulb, Menu, MessageSquareText, MoreHorizontal, Search, Send, ShieldCheck, Sparkles, ThumbsDown, ThumbsUp, X } from "lucide-react";
-import { notices, sellers, type POA, baseMemory } from "@/lib/mock-data";
-import { Switch } from "@/components/ui/switch";
-import { MarkdownContent } from "@/components/ui/markdown-content";
-import "./memory.css";
+import { ArrowRight, ArrowUpRight, FileText, Layers3, ListChecks, RotateCcw } from "lucide-react";
+import stats from "../../data/stats.json";
+import "./landing.css";
 
-type Observation = { id: string; bank: string; belief: string; evidence_count: number };
-type HistoryStep = { date: string; olderBelief: string; newerBelief: string; evidenceCount: number | null; evidence: string[] };
-type MemoryData = { consolidating?: boolean; seller?: string; observations: Observation[]; mental_model: string; recent_items: string[] };
-type DraftWhy = { priorOutcomes: number; rejections: number; reinstatements: number; citedMemories: number; memoryUsed: boolean; strategy: string; evidenceSupport: Record<string, string>; escalation: string };
-type DraftComparison = { sellerId: string; noticeId: string; off: { poa: POA; why: DraftWhy }; on: { poa: POA; why: DraftWhy } };
+const steps = [
+  { icon: FileText, title: "Paste your notice", text: "Add a suspension notice and check the details." },
+  { icon: ListChecks, title: "Build your plan", text: "Use confirmed facts and lessons from past outcomes to draft a response." },
+  { icon: RotateCcw, title: "Record the result", text: "Add the decision and documents sent so later drafts can use that history." },
+];
 
 function ObservationRow({ observation }: { observation: Observation }) {
   const [history, setHistory] = useState<HistoryStep[] | null>(null);

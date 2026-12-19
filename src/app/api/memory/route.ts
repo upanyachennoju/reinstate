@@ -1,17 +1,21 @@
 import { NextResponse } from "next/server";
-import { sellers } from "@/lib/mock-data";
+import { getActiveWorkspaceId, lessonBank } from "@/lib/workspace";
+import { ensureWorkspaceBanks, workspaceSeller } from "@/lib/workspace-memory";
 import { getHindsightClient, getMentalModel, listObservations, listRecentlyRetained, withHindsightRetry } from "@/lib/hindsight";
 
 export async function GET(request: Request) {
-  const requestedSeller = new URL(request.url).searchParams.get("seller");
-  const seller = sellers.find((item) => item.bank === requestedSeller || item.sourceId === requestedSeller);
-  if (!seller) return NextResponse.json({ error: "Provide a valid seller bank in the seller query parameter." }, { status: 400 });
   try {
+    const params = new URL(request.url).searchParams;
+    const workspace = getActiveWorkspaceId(params.get("workspace_id") ?? "demo");
+    const lessonsBank = lessonBank(workspace);
+    const seller = await workspaceSeller(workspace, params.get("seller") ?? "");
+    if (!seller) return NextResponse.json({ error: "Choose a valid seller." }, { status: 400 });
+    await ensureWorkspaceBanks(workspace, seller.bank);
     const client = getHindsightClient();
     const [sellerObservations, lessonObservations, mentalModel, recentItems, pending] = await Promise.all([
       listObservations(seller.bank),
-      listObservations("appeal-lessons"),
-      getMentalModel("appeal-lessons"),
+      listObservations(lessonsBank),
+      getMentalModel(lessonsBank),
       listRecentlyRetained(seller.bank),
       withHindsightRetry(() => client.listMemories(seller.bank, { type: "experience", consolidationState: "pending", limit: 1, offset: 0 })),
     ]);

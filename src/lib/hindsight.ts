@@ -21,7 +21,7 @@ export type BankConfiguration = {
 
 export async function configureBank(bankId: string, config: BankConfiguration) {
   const client = getHindsightClient();
-  const isLessonsBank = bankId === "appeal-lessons";
+  const isLessonsBank = bankId === "appeal-lessons" || bankId === "sandbox-lessons";
   await client.createBank(bankId, {
     name: isLessonsBank ? "Appeal Lessons" : bankId,
     reflectMission: config.mission,
@@ -226,10 +226,10 @@ export async function listRecentlyRetained(bankId: string, limit = 5) {
     .map((item) => item.text);
 }
 
-export async function refreshAppealMentalModel() {
+export async function refreshAppealMentalModel(bankId = "appeal-lessons") {
   const client = getHindsightClient();
-  const models = await withHindsightRetry(() => client.listMentalModels("appeal-lessons", { detail: "basic", limit: 100 }));
+  const models = await withHindsightRetry(() => client.listMentalModels(bankId, { detail: "basic", limit: 100 }));
   const model = models.items.find((item) => item.name === "Inauthentic item appeals");
   if (!model) return null;
-  return withHindsightRetry(() => client.refreshMentalModel("appeal-lessons", model.id));
+  return withHindsightRetry(() => client.refreshMentalModel(bankId, model.id));
 }

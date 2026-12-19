@@ -2,13 +2,11 @@ import { ArrowRight, ArrowUpRight, FileText, Layers3, ListChecks, RotateCcw } fr
 import stats from "../../data/stats.json";
 import "./landing.css";
 
-const draftCache = new Map<string, Promise<{ poa: POA; why: DraftWhy }>>();
-
-type Observation = { id: string; bank: string; belief: string; evidence_count: number };
-type HistoryStep = { date: string; olderBelief: string; newerBelief: string; evidenceCount: number | null; evidence: string[] };
-type MemoryData = { consolidating?: boolean; seller?: string; observations: Observation[]; mental_model: string; recent_items: string[] };
-type DraftWhy = { priorOutcomes: number; rejections: number; reinstatements: number; citedMemories: number; memoryUsed: boolean; strategy: string; evidenceSupport: Record<string, string>; escalation: string };
-type DraftComparison = { sellerId: string; noticeId: string; off: { poa: POA; why: DraftWhy }; on: { poa: POA; why: DraftWhy } };
+const steps = [
+  { icon: FileText, title: "Paste your notice", text: "Add a suspension notice and check the details." },
+  { icon: ListChecks, title: "Build your plan", text: "Use confirmed facts and lessons from past outcomes to draft a response." },
+  { icon: RotateCcw, title: "Record the result", text: "Add the decision and documents sent so later drafts can use that history." },
+];
 
 function ObservationRow({ observation }: { observation: Observation }) {
   const [history, setHistory] = useState<HistoryStep[] | null>(null);
@@ -45,10 +43,6 @@ export default function Home() {
   const [showHelp, setShowHelp] = useState(false), [showReview, setShowReview] = useState(false), [noticeExpanded, setNoticeExpanded] = useState(false), [copyState, setCopyState] = useState(""), [outcomeSaving, setOutcomeSaving] = useState(false), [outcomeSaved, setOutcomeSaved] = useState("");
   const [draftWhy, setDraftWhy] = useState<DraftWhy | null>(null), [comparison, setComparison] = useState<DraftComparison | null>(null), [comparing, setComparing] = useState(false), [compareError, setCompareError] = useState("");
   const [outcomeStyle, setOutcomeStyle] = useState<"generic_template" | "structured_poa">("structured_poa"), [attachedEvidence, setAttachedEvidence] = useState<string[]>([]);
-  const [modelStatus, setModelStatus] = useState("");
-  const generateAfter = useRef(0);
-  const generateTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const draftSequence = useRef(0);
   const searchInput = useRef<HTMLInputElement>(null);
   const sellerPickerRef = useRef<HTMLSelectElement>(null);
   const lastAutomaticDraftKey = useRef("");
@@ -59,16 +53,7 @@ export default function Home() {
   useEffect(() => { const onKeyDown = (event: KeyboardEvent) => { if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); searchInput.current?.focus(); } if (event.key === "Escape") { setShowHelp(false); setShowReview(false); } }; window.addEventListener("keydown", onKeyDown); return () => window.removeEventListener("keydown", onKeyDown); }, []);
   useEffect(() => { if (!filteredNotices.some((n) => n.id === noticeId)) setNoticeId(filteredNotices[0]?.id ?? notices[0].id); }, [filteredNotices, noticeId]);
   async function requestDraft(memoryValue: boolean, seller = sellerId, notice = selectedNotice) {
-    const key = JSON.stringify([seller, notice.id, memoryValue]);
-    const cached = draftCache.get(key);
-    if (cached) return cached;
-    const promise = (async () => {
-    const id = crypto.randomUUID();
-    const timer = window.setInterval(() => {
-      void fetch(`/api/appeal?status=${id}`, { cache: "no-store" }).then(r => r.json()).then(data => setModelStatus(data.status || "")).catch(() => {});
-    }, 1000);
-    try {
-    const response = await fetch("/api/appeal", { method: "POST", headers: { "content-type": "application/json", "x-draft-request-id": id }, body: JSON.stringify({ seller, noticeText: `${notice.asin} ${notice.text}`, memory: memoryValue }) });
+    const response = await fetch("/api/appeal", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ seller, noticeText: `${notice.asin} ${notice.text}`, memory: memoryValue }) });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Could not draft the Plan of Action.");
     const draftPoa = data as POA;
@@ -84,32 +69,8 @@ export default function Home() {
       evidenceSupport,
       escalation: decodeURIComponent(response.headers.get("x-reinstate-escalation") ?? ""),
     } satisfies DraftWhy };
-    } finally { window.clearInterval(timer); setModelStatus(""); }
-    })();
-    draftCache.set(key, promise);
-    try { return await promise; } catch (error) { draftCache.delete(key); throw error; }
   }
-  async function draft(memoryValue = memoryOn) {
-    const sequence = ++draftSequence.current;
-    setLoading(true); setDraftError(""); setModelStatus("");
-    try {
-      const result = await requestDraft(memoryValue);
-      if (sequence === draftSequence.current) { setPoa(result.poa); setDraftWhy(result.why); }
-    } catch (error) {
-      if (sequence === draftSequence.current) setDraftError(error instanceof Error ? error.message : "Could not draft the Plan of Action.");
-    } finally { if (sequence === draftSequence.current) setLoading(false); }
-  }
-  function regenerate() {
-    if (Date.now() < generateAfter.current || loading) return;
-    if (generateTimer.current) clearTimeout(generateTimer.current);
-    generateAfter.current = Date.now() + 3000;
-    const key = JSON.stringify([sellerId, selectedNotice.id, memoryOn]);
-    generateTimer.current = setTimeout(() => {
-      draftCache.delete(key);
-      void draft();
-    }, 3000);
-  }
-  useEffect(() => () => { if (generateTimer.current) clearTimeout(generateTimer.current); }, [sellerId, noticeId, memoryOn]);
+  async function draft(memoryValue = memoryOn) { setLoading(true); setDraftError(""); setDraftWhy(null); try { const result = await requestDraft(memoryValue); setPoa(result.poa); setDraftWhy(result.why); } catch (error) { setPoa(null); setDraftError(error instanceof Error ? error.message : "Could not draft the Plan of Action."); } finally { setLoading(false); } }
   async function compareDrafts() {
     const seller = sellerId;
     const notice = selectedNotice;
@@ -154,14 +115,14 @@ export default function Home() {
     <div className="app-shell"><aside className="rail"><button className="rail-item active" title="Inbox" aria-label="Inbox" onClick={() => setSearch("")}><Inbox size={19}/></button><button className="rail-item" onClick={() => setShowMemory((v) => !v)} title="Toggle memory panel" aria-label="Toggle memory panel"><Activity size={19}/></button><div className="rail-bottom"><button className="rail-item" title="Demo guide" aria-label="Demo guide" onClick={() => setShowHelp(true)}><Menu size={19}/></button></div></aside>
       <section className="inbox-pane"><div className="pane-heading"><div><div className="eyebrow">WORKSPACE</div><h1>Appeals</h1></div><button className="square-btn" title="Clear search" aria-label="Clear search" onClick={() => setSearch("")}><X size={16}/></button></div><div className="select-wrap"><span className={`seller-avatar ${selectedSeller.color}`}>{selectedSeller.initials}</span><select ref={sellerPickerRef} aria-label="Select seller" value={sellerId} onChange={(e) => { setSellerId(e.target.value); setAttachedEvidence([]); }}>{sellers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select><button type="button" className="seller-picker-trigger" aria-label="Open seller list" title="Choose seller" onClick={openSellerPicker}><ChevronDown size={15}/></button></div><div className="inbox-subhead"><span>INBOX <span className="count">{filteredNotices.length}</span></span><button className="text-action" title="Show all notices" onClick={() => setSearch("")}>Clear filter</button></div><div className="search-wrap"><Search size={15}/><input ref={searchInput} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search appeals"/><kbd>⌘ K</kbd></div><div className="notice-list">{filteredNotices.map((n) => <button className={`notice-row ${n.id === noticeId ? "selected" : ""}`} onClick={() => setNoticeId(n.id)} key={n.id}><div className="notice-top"><span className="notice-title">{n.title}</span><span className="notice-date">{n.date}</span></div><div className="notice-preview">Amazon · {n.asin}</div><div className="notice-tags"><span className="tag">{n.type === "inauthentic" ? "Authenticity" : n.type === "used_as_new" ? "Item condition" : "IP complaint"}</span><span className="status-dot"/>Needs appeal</div></button>)}</div><div className="inbox-footer"><span className="green-dot"/> All data is synthetic</div></section>
       <section className="main-pane"><div className="breadcrumb"><span>Appeals</span><span className="slash">/</span><span>{selectedSeller.name}</span><span className="slash">/</span><span className="current">{selectedNotice.title}</span><div className="crumb-right"><button className="icon-button" title="Previous notice" aria-label="Previous notice" disabled={filteredNotices.findIndex((n) => n.id === noticeId) <= 0} onClick={() => navigateNotice(-1)}><ArrowLeft size={16}/></button><button className="icon-button" title="Next notice" aria-label="Next notice" disabled={filteredNotices.findIndex((n) => n.id === noticeId) >= filteredNotices.length - 1} onClick={() => navigateNotice(1)}><ArrowRight size={16}/></button></div></div>
-        <div className="content-layout"><article className="editor"><div className="page-title-row"><div><div className="eyebrow">PLAN OF ACTION <span className="synthetic-label">SYNTHETIC</span></div><h2>Appeal draft</h2><p className="subcopy">Review and edit your response before submitting to Amazon.</p></div><div className="draft-actions"><button className="outline-btn" disabled={comparing} onClick={() => { if (comparison?.sellerId === sellerId && comparison.noticeId === selectedNotice.id) setComparison(null); else void compareDrafts(); }}>{comparing ? <span className="spinner small"/> : null}{comparison?.sellerId === sellerId && comparison.noticeId === selectedNotice.id ? "Close compare" : "Compare drafts"}</button><button className="outline-btn" disabled={loading} onClick={regenerate}><Sparkles size={15}/> Regenerate</button></div></div>
+        <div className="content-layout"><article className="editor"><div className="page-title-row"><div><div className="eyebrow">PLAN OF ACTION <span className="synthetic-label">SYNTHETIC</span></div><h2>Appeal draft</h2><p className="subcopy">Review and edit your response before submitting to Amazon.</p></div><div className="draft-actions"><button className="outline-btn" disabled={comparing} onClick={() => { if (comparison?.sellerId === sellerId && comparison.noticeId === selectedNotice.id) setComparison(null); else void compareDrafts(); }}>{comparing ? <span className="spinner small"/> : null}{comparison?.sellerId === sellerId && comparison.noticeId === selectedNotice.id ? "Close compare" : "Compare drafts"}</button><button className="outline-btn" onClick={() => void draft()}><Sparkles size={15}/> Regenerate</button></div></div>
           <div className="notice-card"><div className="notice-card-icon"><FileText size={17}/></div><div className="notice-card-body"><div className="notice-card-heading"><strong>Suspension notice</strong><span>{selectedNotice.date}</span></div><p className={noticeExpanded ? "" : "notice-clamped"}>{selectedNotice.text}</p><span className="asin-pill">ASIN {selectedNotice.asin}</span></div><button className="icon-button" title={noticeExpanded ? "Collapse notice" : "Expand notice"} aria-label={noticeExpanded ? "Collapse notice" : "Expand notice"} onClick={() => setNoticeExpanded((v) => !v)}><ArrowRight size={15}/></button></div>
           <div className="memory-bar"><div className="memory-status"><div className={`memory-icon ${memoryOn ? "on" : "off"}`}><Sparkles size={16}/></div><div><strong>Appeal memory</strong><span>{memoryOn ? "Draft grounded in past outcomes" : "Drafting from notice only"}</span></div></div><div className="toggle-group"><span className={!memoryOn ? "faded" : ""}>ON</span><Switch checked={memoryOn} onCheckedChange={setMemoryOn} aria-label="Use appeal memory"/><span className={memoryOn ? "faded" : ""}>OFF</span></div></div>
           {poa && draftWhy && <section className="why-card"><div className="why-icon"><Lightbulb size={16}/></div><div><strong>Why this draft</strong><p>{!draftWhy.memoryUsed ? "Memory is off; 0 prior outcomes were used (0 rejected, 0 reinstated)." : draftWhy.priorOutcomes === 0 ? `No prior outcome for ${poa.violation_type} was available (0 used: 0 rejected, 0 reinstated).` : `Used ${draftWhy.priorOutcomes} prior ${poa.violation_type} outcome${draftWhy.priorOutcomes === 1 ? "" : "s"}: ${draftWhy.rejections} rejected and ${draftWhy.reinstatements} reinstated.`}<br/><span>{draftWhy.citedMemories} cited memor{draftWhy.citedMemories === 1 ? "y" : "ies"}</span></p></div></section>}
           {poa && draftWhy && <section className={`strategy-card ${draftWhy.escalation ? "strategy-warning" : ""}`}><div className="strategy-mark"><Sparkles size={16}/></div><div><strong>{draftWhy.escalation ? "Escalation needed" : "Memory strategy"}</strong><p>{!draftWhy.memoryUsed ? "Memory is off; no recalled strategy was applied." : draftWhy.strategy || "No strategy was returned by reflection."}</p>{draftWhy.escalation && <p className="strategy-warning-text">{draftWhy.escalation}</p>}</div></section>}
           {compareError && <div className="compare-error" role="alert">{compareError}</div>}
           {comparison?.sellerId === sellerId && comparison.noticeId === selectedNotice.id && <section className="compare-view"><header><div><span className="eyebrow">SAME NOTICE · SIDE BY SIDE</span><strong>Memory comparison</strong></div><button className="icon-button" onClick={() => setComparison(null)} aria-label="Close comparison"><X size={16}/></button></header><div className="compare-grid"><ComparisonColumn title="MEMORY OFF" poa={comparison.off.poa} why={comparison.off.why}/><ComparisonColumn title="MEMORY ON" poa={comparison.on.poa} why={comparison.on.why}/></div></section>}
-          {loading && <div className="loading-card" role="status"><div className="spinner"/> {modelStatus || "Drafting your Plan of Action…"}</div>}{draftError && <div className="loading-card memory-error" role="alert">{draftError}</div>}{poa ? <div className="poa-card"><div className="poa-head"><div><span className="eyebrow">DRAFT RESPONSE</span><span className="editable">EDITABLE</span></div><button className="text-action copy-action" onClick={() => void copyDraft()} title="Copy draft"><Copy size={15}/>{copyState || "Copy"}</button></div>{poa.no_history_notice && <div className="no-history"><Lightbulb size={15}/>{poa.no_history_notice}</div>}
+          {loading ? <div className="loading-card"><div className="spinner"/> Drafting your Plan of Action…</div> : draftError ? <div className="loading-card memory-error">{draftError}</div> : poa ? <div className="poa-card"><div className="poa-head"><div><span className="eyebrow">DRAFT RESPONSE</span><span className="editable">EDITABLE</span></div><button className="text-action copy-action" onClick={() => void copyDraft()} title="Copy draft"><Copy size={15}/>{copyState || "Copy"}</button></div>{poa.no_history_notice && <div className="no-history"><Lightbulb size={15}/>{poa.no_history_notice}</div>}
             <section className="poa-section"><h3><span>01</span> Root cause</h3><p contentEditable suppressContentEditableWarning onBlur={(event) => updateDraftText("root_cause", null, event.currentTarget.innerText)}>{poa.root_cause}</p></section>
             <section className="poa-section"><h3><span>02</span> Corrective actions</h3><ul>{poa.corrective_actions.map((a, i) => <li key={i} contentEditable suppressContentEditableWarning onBlur={(event) => updateDraftText("corrective_actions", i, event.currentTarget.innerText)}>{a}</li>)}</ul></section>
             <section className="poa-section"><h3><span>03</span> Preventive measures</h3><ul>{poa.preventive_measures.map((a, i) => <li key={i} contentEditable suppressContentEditableWarning onBlur={(event) => updateDraftText("preventive_measures", i, event.currentTarget.innerText)}>{a}</li>)}</ul></section>

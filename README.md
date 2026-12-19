@@ -8,7 +8,7 @@ Built for **Hack With Hyderabad 4.0** with [Hindsight](https://hindsight.vectori
 
 > **Live demo:** `TODO: add URL`
 > **Demo video:** `TODO: add URL`
->  **Article:** `TODO: add URL` 
+> **Article:** `TODO: add URL` 
 > **Post:** `TODO: add URL`
 
 > **All data is synthetic.** The sellers, notices and outcomes are fictional, and the notices only imitate the style of Amazon emails. Win rates shown in the app are sample data, not real Amazon statistics. Reinstate never submits anything to Amazon and cannot promise reinstatement.
@@ -126,8 +126,8 @@ Open [http://localhost:3000](http://localhost:3000), or the URL Next.js prints.
 ### Service configuration
 
 1. **Groq:** create an API key at [console.groq.com](https://console.groq.com). The free tier has tight per-minute and per-day token limits, so the app retries on rate limits and falls back to a second model.
-2. **Hindsight Cloud:** create an account at [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io) and an API key. Hackathon participants can add promo code `MEMHACK1218` under billing.
-3. **Supabase:** create a project, then run the SQL migrations and create the storage bucket the app expects. `TODO: list the migration file path and bucket name from the repo.`
+2. **Hindsight Cloud:** create an account at [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io) and an API key. 
+3. **Supabase:** create a project, then run the SQL migrations and create the storage bucket the app expects.
 
 Use `.env.example` for the exact variable names. Keep secrets in `.env.local` only, never commit them, and keep the Supabase service-role key on the server.
 
@@ -136,8 +136,6 @@ Use `.env.example` for the exact variable names. Keep secrets in `.env.local` on
 ```bash
 npm run seed
 ```
-
-Wait a few minutes for Hindsight to finish consolidating before a demo run. The seeded history has no `inauthentic` outcomes on purpose, so Round 1 starts empty.
 
 ## Data
 
@@ -158,7 +156,3 @@ All files in [`data/`](data/) are synthetic: 3 sellers, 36 historical appeals (1
 - Import notices from Seller Central, if Amazon allows it
 - Screenshot and scanned-notice parsing
 - More violation types, and agency views across many accounts
-
-## Project docs
-
-[`SPEC.md`](SPEC.md) · [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md) · [`PRODUCT_PLAN.md`](PRODUCT_PLAN.md) · [`data/README.md`](data/README.md)

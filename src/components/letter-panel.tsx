@@ -5,9 +5,10 @@ import type { POA } from "@/lib/mock-data";
 import type { WorkspaceId } from "@/lib/workspace";
 import { hasLetterBlanks } from "@/lib/letter";
 
-export function LetterPanel({ workspace, caseRef, seller, draft, facts, documents, rejected, noticeText, onDraft }: {
+export function LetterPanel({ workspace, caseRef, seller, draft, facts, documents, rejected, noticeText, onDraft, onAttemptChange }: {
   workspace: WorkspaceId; caseRef: string; seller: string; draft: POA; facts: FactAnswer[]; documents: string[];
   rejected: boolean; noticeText: string; onDraft: (draft: POA) => void;
+  onAttemptChange: (attempt: number) => void;
 }) {
   const [body, setBody] = useState("");
   const [id, setId] = useState("");
@@ -22,7 +23,7 @@ export function LetterPanel({ workspace, caseRef, seller, draft, facts, document
       .then(async (response) => {
         if (!response.ok) throw new Error();
         const data = await response.json();
-        if (active && data.letter) { setBody(data.letter.body); setId(data.letter.id); setAttempt(data.letter.attempt); }
+        if (active && data.letter) { setBody(data.letter.body); setId(data.letter.id); setAttempt(data.letter.attempt); onAttemptChange(data.letter.attempt); }
       }).catch(() => { if (active) setMessage("Saved letters could not be loaded."); });
     return () => { active = false; };
   }, [workspace, caseRef, seller]);
@@ -50,6 +51,7 @@ export function LetterPanel({ workspace, caseRef, seller, draft, facts, document
         throw new Error(data.message || "Could not generate the letter.");
       }
       setBody(await response.text()); setId(response.headers.get("x-letter-id") || ""); setAttempt(nextAttempt);
+      onAttemptChange(nextAttempt);
       setMessage("Letter generated. Review and complete any blanks.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not generate the letter."); }
     finally { setBusy(false); }

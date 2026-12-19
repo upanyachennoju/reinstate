@@ -6,6 +6,8 @@ import { ensureMissingBlanks, letterOutputSchema, letterRequestSchema, validateL
 import { repository } from "@/lib/repository";
 import { z } from "zod";
 import { getActiveWorkspaceId } from "@/lib/workspace";
+import { ensureWorkspaceBanks } from "@/lib/workspace-memory";
+import { retainItem } from "@/lib/hindsight";
 
 export async function GET(request: Request) {
   try {
@@ -75,6 +77,13 @@ export async function POST(request: Request) {
     }
     const letter = ensureMissingBlanks(output.letter, input.facts, input.attached_documents);
     const id = await repository(input.workspace_id).saveLetter(input.case_ref, input.attempt, letter, input.rejection_message ?? null);
+    if (input.attempt > 1 && input.rejection_message?.trim()) {
+      await ensureWorkspaceBanks(input.workspace_id, context.seller.bank);
+      await retainItem(context.seller.bank, "Amazon feedback for attempt " + input.attempt + ": " + input.rejection_message.trim().slice(0, 1000), {
+        context: "kind=amazon_feedback; case=" + input.case_ref + "; attempt=" + input.attempt,
+        timestamp: new Date(), documentId: "feedback-" + id,
+      });
+    }
     return new NextResponse(letter, { headers: { "content-type": "text/plain; charset=utf-8", "x-letter-id": id } });
   } catch {
     return NextResponse.json({ message: "Could not generate or save the letter. Please try again." }, { status: 503 });

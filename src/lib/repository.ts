@@ -65,8 +65,12 @@ export function repository(workspace: WorkspaceId) {
       if (result.error) throw result.error;
       return result.data;
     },
-    async addOutcome(fields: { case_id: string; result: string; reason: string; poa: unknown; style: string; attached_evidence: string[] }) {
-      return unwrap<{ id: string; created_at: string }>(await db().from("outcomes").insert({ ...fields, workspace_id: workspace }).select("id,created_at").single());
+    async addOutcome(fields: {
+      id: string; case_id: string | null; case_ref: string; attempt: number; result: string; reason: string;
+      poa: unknown; style: string; sent_style: string; attached_evidence: string[]; filed_at: string | null; decided_at: string | null;
+    }) {
+      return unwrap<{ id: string; created_at: string }>(await db().from("outcomes")
+        .upsert({ ...fields, workspace_id: workspace }, { onConflict: "workspace_id,id" }).select("id,created_at").single());
     },
     async facts(ref: string): Promise<FactAnswer[]> {
       const result = await db().from("case_facts").select("facts").eq("workspace_id", workspace).eq("case_ref", ref).maybeSingle();

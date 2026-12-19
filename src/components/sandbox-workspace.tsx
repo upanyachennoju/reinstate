@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SellerRow } from "@/lib/repository";
 import type { POA } from "@/lib/mock-data";
 import { SellerForm } from "./seller-form";
@@ -18,6 +18,11 @@ export function SandboxWorkspace() {
   const [recommendation, setRecommendation] = useState("");
   const [documentCounts, setDocumentCounts] = useState<DocumentCounts>({});
   const [rejected, setRejected] = useState(false);
+  const [attempt, setAttempt] = useState(1);
+  const [style, setStyle] = useState<"generic_template" | "structured_poa">("structured_poa");
+  const [filedAt, setFiledAt] = useState("");
+  const [decidedAt, setDecidedAt] = useState("");
+  const submission = useRef<string | null>(null);
   const [cases, setCases] = useState<Case[]>([]);
   const [sellers, setSellers] = useState<SellerRow[]>([]);
   const [selected, setSelected] = useState("");
@@ -62,14 +67,17 @@ export function SandboxWorkspace() {
     if (!current || !seller || !poa) return;
     setBusy(true); setMessage("");
     try {
+      submission.current ??= crypto.randomUUID();
       const response = await fetch("/api/outcome", {
         method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ workspace_id: "sandbox", case_id: current.id, seller: seller.id,
           asin: current.asin || "", violationType: current.violation_type, poa, result, reason,
-          style: "structured_poa", attachedEvidence: evidence }),
+          style, attachedEvidence: evidence, attempt, submission_id: submission.current,
+          filed_at: filedAt || null, decided_at: decidedAt || null }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not record the outcome.");
+      submission.current = null;
       setMessage("Outcome recorded."); setReason(""); setEvidence([]); setMemory(data); setRejected(result === "rejected");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not record the outcome."); }
     finally { setBusy(false); }
@@ -83,7 +91,7 @@ export function SandboxWorkspace() {
       setMemory(data);
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not load memory."); }
   }
-  function selectCase(id: string) { setSelected(id); setPoa(null); setMemory(null); setEvidence([]); setReason(""); setMessage(""); setFactAnswers([]); setRecommendation(""); setRejected(false); }
+  function selectCase(id: string) { setSelected(id); setPoa(null); setMemory(null); setEvidence([]); setReason(""); setMessage(""); setFactAnswers([]); setRecommendation(""); setRejected(false); setAttempt(1); setFiledAt(""); setDecidedAt(""); submission.current = null; }
   return <main className="intake-page">
     <header className="sandbox-header"><strong>reinstate</strong><nav><a href="/">Demo workspace</a><span>Sandbox</span></nav></header>
     <p className="dialog-note">Demo build: shared sandbox, don't upload real account data.</p>
@@ -116,10 +124,15 @@ export function SandboxWorkspace() {
         <FactsPanel key={current.id} workspace="sandbox" caseRef={current.id} actions={poa.corrective_actions} onSaved={setFactAnswers}/>
         <div className="letter-workspace">
           <LetterPanel key={current.id} workspace="sandbox" caseRef={current.id} seller={seller.id} draft={poa} facts={factAnswers} documents={evidence}
-            rejected={rejected} noticeText={current.notice_text} onDraft={setPoa}/>
+            rejected={rejected} noticeText={current.notice_text} onDraft={setPoa} onAttemptChange={setAttempt}/>
           <DocumentChecklist available={seller.evidenceOnFile} recommended={suggestedDocuments(poa.violation_type, poa.evidence_checklist)} selected={evidence} onChange={setEvidence} counts={documentCounts}/>
         </div>
         <h3>Record outcome</h3><label>Reason<textarea value={reason} onChange={(event) => setReason(event.target.value)}/></label>
+        <label>What was sent<select value={style} onChange={(event) => setStyle(event.target.value as typeof style)}>
+          <option value="generic_template">Generic template</option><option value="structured_poa">Structured POA</option>
+        </select></label>
+        <label>Filed date, if known<input type="date" value={filedAt} onChange={(event) => setFiledAt(event.target.value)}/></label>
+        <label>Decision date, if known<input type="date" value={decidedAt} onChange={(event) => setDecidedAt(event.target.value)}/></label>
         <button className="outline-btn" disabled={busy} onClick={() => void record("rejected")}>Rejected</button>{" "}
         <button className="submit-btn" disabled={busy} onClick={() => void record("reinstated")}>Reinstated</button>
       </>}

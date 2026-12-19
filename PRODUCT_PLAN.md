@@ -59,6 +59,21 @@ Use Supabase Postgres for workspaces, sellers, cases, outcomes, documents and up
 4. Connect confirmed history and outcomes to Sandbox memory. Share the retain sentence and context builder with the seed script. Load sample data into Sandbox by copying synthetic sellers, appeals and notices and retaining them in Sandbox banks with the same mission and directives as `data/bank_config.json`.
 5. Add Reset sandbox, the banner and Judge view. Verify Sandbox operations leave Demo intact. Rehearse both demo rounds and memory comparison twice. Run `npm run build`.
 
+## Manual product walkthrough
+
+Use synthetic data. Leave each box unchecked until the behavior has been observed. Sample loading and reset require their controls to be available in the build.
+
+- [ ] Open an empty Sandbox and confirm its empty-state messages.
+- [ ] Load sample data and inspect the resulting sellers, notices and appeals.
+- [ ] Paste a notice, review the extracted fields and confirm the case.
+- [ ] Try an unreadable notice and complete the fields manually.
+- [ ] Answer the facts questions, generate a letter and review its blanks before copying or downloading.
+- [ ] Record an outcome and confirm the status appears in My results.
+- [ ] After a rejection, paste Amazon's message and review the attempt 2 letter.
+- [ ] Open My results and check the totals, dates and appeal styles against the recorded examples.
+- [ ] Use Reset sandbox and confirm the Sandbox returns to its empty state.
+- [ ] Follow the full Demo workspace run in DEMO_SCRIPT.md, including Judge view and the comparison.
+
 ## Expected files
 
 - `supabase/migrations/<timestamp>_workspaces.sql` for tables, workspace associations and private storage setup.

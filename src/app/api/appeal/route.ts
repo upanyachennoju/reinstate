@@ -4,6 +4,7 @@ import { getActiveWorkspaceId, lessonBank } from "@/lib/workspace";
 import { ensureWorkspaceBanks, workspaceSeller } from "@/lib/workspace-memory";
 import { repository } from "@/lib/repository";
 import { cachedReflection } from "@/lib/reflection-cache";
+import { validateTextGrounding } from "@/lib/grounding";
 import { APPEAL_SYSTEM_PROMPT, groundingRepairPrompt, lessonReflectQuery, MEMORY_DRAFT_PROMPT, NO_MEMORY_DRAFT_PROMPT, POA_DRAFT_PROMPT, sellerRecallQuery, VIOLATION_CLASSIFICATION_PROMPT } from "@/lib/prompts";
 import { completeValidated } from "@/lib/groq";
 import { getHindsightClient, withHindsightRetry } from "@/lib/hindsight";
@@ -84,13 +85,9 @@ function getDraftText(draft: Draft) {
 
 function draftGroundingViolations(draft: Draft, allowedAsin: string, allowedProduct: string) {
   const text = getDraftText(draft);
-  const invalidAsins = [...new Set(text.match(/\bB0[A-Z0-9]{8}\b/gi) ?? [])].filter((asin) => asin.toUpperCase() !== allowedAsin.toUpperCase());
-  const textWithoutCurrentProduct = allowedProduct ? text.replace(new RegExp(escapeRegExp(allowedProduct), "gi"), " ") : text;
-  const invalidProducts = knownProductNames.filter((product) => product.toLowerCase() !== allowedProduct.toLowerCase() && textWithoutCurrentProduct.toLowerCase().includes(product.toLowerCase()));
   const completedClaims = draft.corrective_actions.some((action) => /\b(?:we|i|the seller)\s+(?:(?:have|has|already|did)\s+)?(?:removed|quarantined|audited|inspected|corrected|updated|implemented|trained|verified|segregated|reconciled|contacted|reviewed)\b|\b(?:has|have|was|were)\s+been\s+\w+ed\b/i.test(action));
   return [
-    ...(invalidAsins.length ? ["Remove every ASIN except the current notice's ASIN."] : []),
-    ...(invalidProducts.length ? ["Remove every known product name except the current notice's product."] : []),
+    ...validateTextGrounding(text, allowedAsin, allowedProduct),
     ...(completedClaims ? ["Rewrite corrective actions as proposed steps, not completed claims."] : []),
   ];
 }

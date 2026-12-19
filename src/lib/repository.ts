@@ -80,5 +80,10 @@ export function repository(workspace: WorkspaceId) {
       );
       if (result.error) throw result.error;
     },
+    async saveLetter(ref: string, attempt: number, body: string, rejection: string | null) {
+      return unwrap<{ id: string }>(await db().from("letters").insert({
+        workspace_id: workspace, case_ref: ref, attempt, body, rejection_message: rejection,
+      }).select("id").single()).id;
+    },
   };
 }

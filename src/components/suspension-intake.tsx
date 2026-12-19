@@ -1,11 +1,29 @@
 "use client";
 import { useState } from "react";
+import type { ParsedSuspension } from "@/lib/suspension-parser";
 
 export function SuspensionIntake() {
   const [text, setText] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [parsed, setParsed] = useState<ParsedSuspension | null>(null);
+  async function parseNotice() {
+    setBusy(true);
+    try {
+      const response = await fetch("/api/intake/parse", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ workspace_id: "sandbox", text }),
+      });
+      const data = await response.json();
+      if (!response.ok || data.unreadable) throw new Error("Unreadable");
+      setParsed(data);
+      setMessage("");
+    } catch {
+      setParsed(null);
+      setMessage("We couldn't read this, fill in these fields by hand.");
+    } finally { setBusy(false); }
+  }
   async function readFile() {
     if (!file) return;
     if (file.size > 2 * 1024 * 1024 || !/\.(txt|eml|pdf)$/i.test(file.name)) {
@@ -21,6 +39,7 @@ export function SuspensionIntake() {
       const data = await response.json();
       if (!response.ok || !data.text) throw new Error("Unreadable");
       setText(data.text);
+      setParsed(null);
       setMessage("Text extracted. Review it below.");
     } catch {
       setMessage("We couldn't read this, fill in these fields by pasting the notice below.");
@@ -34,6 +53,8 @@ export function SuspensionIntake() {
     <button className="outline-btn" disabled={!file || busy} onClick={() => void readFile()}>{busy ? "Reading…" : "Read file"}</button>
     <p>Text files, email or text PDF. Maximum 2 MB. Images are not supported.</p>
     {message && <p role="status">{message}</p>}
-    <label>Notice text <textarea value={text} onChange={(event) => setText(event.target.value)} rows={12} placeholder="Paste the suspension notice"/></label>
+    <label>Notice text <textarea value={text} onChange={(event) => { setText(event.target.value); setParsed(null); }} rows={12} placeholder="Paste the suspension notice"/></label>
+    <button className="outline-btn" disabled={!text.trim() || busy} onClick={() => void parseNotice()}>Review fields</button>
+    {parsed && <dl>{Object.entries(parsed).map(([key, item]) => <div key={key}><dt>{key}</dt><dd>{String(item.value ?? "Not found")} · {item.note}</dd></div>)}</dl>}
   </main>;
 }

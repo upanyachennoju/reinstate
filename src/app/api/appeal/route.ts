@@ -81,13 +81,9 @@ function getDraftText(draft: Draft) {
 
 function draftGroundingViolations(draft: Draft, allowedAsin: string, allowedProduct: string) {
   const text = getDraftText(draft);
-  const invalidAsins = [...new Set(text.match(/\bB0[A-Z0-9]{8}\b/gi) ?? [])].filter((asin) => asin.toUpperCase() !== allowedAsin.toUpperCase());
-  const textWithoutCurrentProduct = allowedProduct ? text.replace(new RegExp(escapeRegExp(allowedProduct), "gi"), " ") : text;
-  const invalidProducts = knownProductNames.filter((product) => product.toLowerCase() !== allowedProduct.toLowerCase() && textWithoutCurrentProduct.toLowerCase().includes(product.toLowerCase()));
   const completedClaims = draft.corrective_actions.some((action) => /\b(?:we|i|the seller)\s+(?:(?:have|has|already|did)\s+)?(?:removed|quarantined|audited|inspected|corrected|updated|implemented|trained|verified|segregated|reconciled|contacted|reviewed)\b|\b(?:has|have|was|were)\s+been\s+\w+ed\b/i.test(action));
   return [
-    ...(invalidAsins.length ? ["Remove every ASIN except the current notice's ASIN."] : []),
-    ...(invalidProducts.length ? ["Remove every known product name except the current notice's product."] : []),
+    ...validateTextGrounding(text, allowedAsin, allowedProduct),
     ...(completedClaims ? ["Rewrite corrective actions as proposed steps, not completed claims."] : []),
   ];
 }
@@ -105,7 +101,7 @@ function sanitizeMemoryFact(text: string) {
     .slice(0, 700);
 }
 
-function evidenceChecklist(seller: (typeof sellers)[number], violationType: string, requested: string[]) {
+function evidenceChecklist(seller: { evidenceOnFile: string[] }, violationType: string, requested: string[]) {
   if (violationType === "inauthentic") {
     const base = ["supplier_invoice", "gst_invoice", "qc_photos", "fnsku_audit_trail"];
     const certificates = seller.evidenceOnFile.filter((item) => /certificate|test_report/i.test(item));
@@ -138,7 +134,9 @@ async function handleAppeal(request: Request, report: (message: string) => void)
   const parsed = appealRequestSchema.safeParse(await request.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   try {
-    const seller = sellers.find((item) => item.bank === parsed.data.seller || item.sourceId === parsed.data.seller);
+    const workspace = getActiveWorkspaceId(parsed.data.workspace_id);
+    const lessonsBank = lessonBank(workspace);
+    const seller = await workspaceSeller(workspace, parsed.data.seller);
     if (!seller) return NextResponse.json({ error: "Unknown seller bank." }, { status: 400 });
     const noticeText = parsed.data.noticeText.slice(0, MAX_NOTICE_CHARS);
 
@@ -156,18 +154,26 @@ async function handleAppeal(request: Request, report: (message: string) => void)
     let priorOutcomeCounts = { total: 0, rejected: 0, reinstated: 0 };
     let sellerPriorOutcomeCount = 0;
     let evidenceSupport: Record<string, string> = {};
+    const documentCounts: DocumentCounts = {};
     let escalationWarning = "";
     if (parsed.data.memory) {
+      await ensureWorkspaceBanks(workspace, seller.bank);
       const client = getHindsightClient();
+      const feedback = parsed.data.attempt > 1
+        ? "\nAttempt " + parsed.data.attempt + ". Amazon feedback: " + (parsed.data.rejection_message || "No message provided")
+        : "";
       const [sellerRecall, lessonHistory, lessonsReflection] = await Promise.all([
-        client.recall(seller.bank, sellerRecallQuery(classification.violation_type), { maxTokens: 2048, budget: "mid" }),
-        withHindsightRetry(() => client.listMemories("appeal-lessons", { type: "experience", limit: 1000, offset: 0 })),
-        client.reflect("appeal-lessons", lessonReflectQuery(classification.violation_type), { budget: "high", includeFacts: true }),
+        client.recall(seller.bank, sellerRecallQuery(classification.violation_type) + feedback, { maxTokens: 2048, budget: "mid" }),
+        withHindsightRetry(() => client.listMemories(lessonsBank, { type: "experience", limit: 1000, offset: 0 })),
+        parsed.data.attempt > 1
+          ? client.reflect(lessonsBank, lessonReflectQuery(classification.violation_type) + feedback, { budget: "high", includeFacts: true })
+          : cachedReflection(workspace, classification.violation_type, () =>
+            client.reflect(lessonsBank, lessonReflectQuery(classification.violation_type), { budget: "high", includeFacts: true })),
       ]);
       sellerMemories = sellerRecall.results as RetrievedMemory[];
       const reflectedMemories = (lessonsReflection.based_on?.memories ?? []) as RetrievedMemory[];
       const lessonSources = [...(lessonHistory.items as RetrievedMemory[]), ...reflectedMemories];
-      const roundOneRejection = lessonSources.find((memory) => {
+      const roundOneRejection = workspace === "demo" && lessonSources.find((memory) => {
         const source = `${memory.context ?? ""} ${memory.text}`.toLowerCase();
         return /inauthentic/.test(source) && /attempt\s*=?\s*1/.test(source) && /rejected|result=rejected/.test(source);
       });
@@ -200,6 +206,17 @@ async function handleAppeal(request: Request, report: (message: string) => void)
       const reflectedOutcomes = [...new Map(lessonMemories
         .filter((memory) => sameOutcomeType(memory, classification.violation_type) && outcomeResult(memory) === "reinstated")
         .map((memory) => [outcomeIdentity(memory, classification.violation_type), memory])).values()];
+      const retrievedOutcomes = [...new Map(lessonMemories
+        .filter((memory) => sameOutcomeType(memory, classification.violation_type) && outcomeResult(memory))
+        .map((memory) => [outcomeIdentity(memory, classification.violation_type), memory])).values()];
+      for (const memory of retrievedOutcomes) {
+        for (const name of new Set(outcomeEvidence(memory))) {
+          const count = documentCounts[name] ?? { worked: 0, used: 0 };
+          count.used += 1;
+          if (outcomeResult(memory) === "reinstated") count.worked += 1;
+          documentCounts[name] = count;
+        }
+      }
       const successfulEvidence = new Map<string, number>();
       for (const memory of reflectedOutcomes) for (const item of outcomeEvidence(memory)) successfulEvidence.set(item, (successfulEvidence.get(item) ?? 0) + 1);
       for (const item of seller.evidenceOnFile) {
@@ -216,7 +233,7 @@ async function handleAppeal(request: Request, report: (message: string) => void)
     }
 
     const hasSellerTypedHistory = sellerMemories.some((memory) => memoryMatchesType(memory, classification.violation_type));
-    const roundOneRejection = lessonMemories.find((memory) => {
+    const roundOneRejection = workspace === "demo" && lessonMemories.find((memory) => {
       const source = `${memory.context ?? ""} ${memory.text}`.toLowerCase();
       return /inauthentic/.test(source) && /attempt\s*=?\s*1/.test(source) && /rejected|result=rejected/.test(source);
     });
@@ -227,7 +244,7 @@ async function handleAppeal(request: Request, report: (message: string) => void)
     const validIds = new Set(retrieved.map((memory) => memory.id));
     const actualSources = new Map([
       ...sellerMemories.map((memory) => [memory.id, { ...memory, bank: seller.bank }] as const),
-      ...lessonMemories.map((memory) => [memory.id, { ...memory, bank: "appeal-lessons" }] as const),
+      ...lessonMemories.map((memory) => [memory.id, { ...memory, bank: lessonsBank }] as const),
     ]);
     const userPrompt = [
       `Seller: ${seller.name}`,
@@ -282,6 +299,7 @@ async function handleAppeal(request: Request, report: (message: string) => void)
       "x-reinstate-reinstatements": String(priorOutcomeCounts.reinstated),
       "x-reinstate-strategy": encodeURIComponent(sanitizeMemoryFact(strategySummary(reflectionText, classification.violation_type, sellerPriorOutcomeCount))),
       "x-reinstate-evidence-support": encodeURIComponent(JSON.stringify(evidenceSupport)),
+      "x-reinstate-document-counts": encodeURIComponent(JSON.stringify(documentCounts)),
       "x-reinstate-escalation": encodeURIComponent(escalationWarning),
     } });
   } catch (error) {

@@ -1,10 +1,6 @@
-"use client";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Activity, ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, CircleHelp, Clock3, Copy, FileCheck2, FileText, Inbox, Layers3, Lightbulb, Menu, MessageSquareText, MoreHorizontal, Search, Send, ShieldCheck, Sparkles, ThumbsDown, ThumbsUp, X } from "lucide-react";
-import { notices, sellers, type POA, baseMemory } from "@/lib/mock-data";
-import { Switch } from "@/components/ui/switch";
-import { MarkdownContent } from "@/components/ui/markdown-content";
-import "./memory.css";
+import { ArrowRight, ArrowUpRight, FileText, Layers3, ListChecks, RotateCcw } from "lucide-react";
+import stats from "../../data/stats.json";
+import "./landing.css";
 
 const draftCache = new Map<string, Promise<{ poa: POA; why: DraftWhy }>>();
 

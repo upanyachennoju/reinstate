@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-export const metadata: Metadata = { title: "Reinstate — Appeal workspace", description: "Synthetic appeal drafting demo" };
+import "./sandbox.css";
+import "./presentation.css";
+export const metadata: Metadata = { title: "Reinstate | Seller appeals", description: "Draft and review Amazon seller appeals using confirmed facts and past outcomes." };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="en"><body>{children}</body></html>; }

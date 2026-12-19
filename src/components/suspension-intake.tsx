@@ -1,14 +1,54 @@
 "use client";
 import { useState } from "react";
-import type { ParsedSuspension } from "@/lib/suspension-parser";
+import type { ParsedSuspension, ViolationType } from "@/lib/suspension-parser";
+import type { SellerRow } from "@/lib/repository";
+
+const types: { value: ViolationType; label: string }[] = [
+  { value: "inauthentic", label: "Authenticity" },
+  { value: "used_as_new", label: "Used as new" },
+  { value: "ip_complaint", label: "Intellectual property" },
+];
+const emptyFields = (): ParsedSuspension => ({
+  asin: { value: null, note: "Please enter or confirm" },
+  product: { value: null, note: "Please enter or confirm" },
+  date: { value: null, note: "Please enter or confirm" },
+  complaintCount: { value: null, note: "Please enter or confirm" },
+  violationType: { value: null, note: "Please enter or confirm" },
+});
 
 export function SuspensionIntake() {
   const [text, setText] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [parsed, setParsed] = useState<ParsedSuspension | null>(null);
-  async function parseNotice() {
+  const [fields, setFields] = useState<ParsedSuspension | null>(null);
+  const [sellers, setSellers] = useState<SellerRow[]>([]);
+  const [sellerId, setSellerId] = useState("");
+  const [saved, setSaved] = useState("");
+
+  async function readFile(next: File | null) {
+    setFile(next); setFields(null); setMessage("");
+    if (!next) return;
+    if (next.size > 2 * 1024 * 1024 || !/\.(txt|eml|pdf)$/i.test(next.name)) {
+      setFile(null);
+      setMessage("Choose a .txt, .eml or text PDF up to 2 MB, or paste the notice below.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const form = new FormData();
+      form.set("workspace_id", "sandbox"); form.set("file", next);
+      const response = await fetch("/api/intake/extract", { method: "POST", body: form });
+      const data = await response.json();
+      if (!response.ok || !data.text) throw new Error("Unreadable");
+      setText(data.text);
+    } catch {
+      setFile(null);
+      setMessage("We couldn't read this, fill in these fields by pasting the notice below.");
+    } finally { setBusy(false); }
+  }
+
+  async function review() {
     setBusy(true);
     try {
       const response = await fetch("/api/intake/parse", {
@@ -17,44 +57,84 @@ export function SuspensionIntake() {
       });
       const data = await response.json();
       if (!response.ok || data.unreadable) throw new Error("Unreadable");
-      setParsed(data);
-      setMessage("");
+      setFields(data); setMessage("");
     } catch {
-      setParsed(null);
-      setMessage("We couldn't read this, fill in these fields by hand.");
+      setFields(emptyFields());
+      setMessage("We couldn't read this, fill in these fields.");
     } finally { setBusy(false); }
+    try {
+      const response = await fetch("/api/sellers?workspace_id=sandbox");
+      const data = await response.json();
+      if (!response.ok) throw new Error("Unavailable");
+      setSellers(data.sellers);
+      if (!data.sellers.length) setMessage("Create a seller to continue.");
+    } catch { setMessage("Could not load sellers. Please try again."); }
   }
-  async function readFile() {
-    if (!file) return;
-    if (file.size > 2 * 1024 * 1024 || !/\.(txt|eml|pdf)$/i.test(file.name)) {
-      setMessage("Choose a .txt, .eml or text PDF up to 2 MB, or paste the notice below.");
-      return;
+
+  async function confirm() {
+    if (!fields || !fields.violationType.value || !sellerId || !text.trim()) return;
+    if (fields.asin.value && !/^B0[A-Z0-9]{8}$/i.test(fields.asin.value)) {
+      setMessage("Enter a valid ASIN or leave it blank."); return;
     }
-    setBusy(true);
+    setBusy(true); setMessage("");
     try {
       const form = new FormData();
       form.set("workspace_id", "sandbox");
-      form.set("file", file);
-      const response = await fetch("/api/intake/extract", { method: "POST", body: form });
+      form.set("fields", JSON.stringify({
+        seller_id: sellerId, notice_text: text, asin: fields.asin.value || null,
+        product: fields.product.value || null, notice_date: fields.date.value || null,
+        complaint_count: fields.complaintCount.value, violation_type: fields.violationType.value,
+      }));
+      if (file) form.set("file", file);
+      const response = await fetch("/api/intake/confirm", { method: "POST", body: form });
       const data = await response.json();
-      if (!response.ok || !data.text) throw new Error("Unreadable");
-      setText(data.text);
-      setParsed(null);
-      setMessage("Text extracted. Review it below.");
-    } catch {
-      setMessage("We couldn't read this, fill in these fields by pasting the notice below.");
+      if (!response.ok) throw new Error(data.message || "Could not save this suspension.");
+      setSaved(data.id);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not save this suspension.");
     } finally { setBusy(false); }
+  }
+
+  function updateString(key: "asin" | "product" | "date", value: string) {
+    setFields((prior) => prior && ({ ...prior, [key]: { value: value || null, note: "Edited by you" } }));
   }
   return <main className="intake-page">
     <a href="/?workspace=sandbox">← Sandbox</a>
     <p className="dialog-note">Demo build: shared sandbox, don't upload real account data.</p>
     <h1>New suspension</h1>
-    <label>Notice file <input type="file" accept=".txt,.eml,.pdf" onChange={(event) => { setFile(event.target.files?.[0] || null); setMessage(""); }}/></label>
-    <button className="outline-btn" disabled={!file || busy} onClick={() => void readFile()}>{busy ? "Reading…" : "Read file"}</button>
-    <p>Text files, email or text PDF. Maximum 2 MB. Images are not supported.</p>
-    {message && <p role="status">{message}</p>}
-    <label>Notice text <textarea value={text} onChange={(event) => { setText(event.target.value); setParsed(null); }} rows={12} placeholder="Paste the suspension notice"/></label>
-    <button className="outline-btn" disabled={!text.trim() || busy} onClick={() => void parseNotice()}>Review fields</button>
-    {parsed && <dl>{Object.entries(parsed).map(([key, item]) => <div key={key}><dt>{key}</dt><dd>{String(item.value ?? "Not found")} · {item.note}</dd></div>)}</dl>}
+    {saved ? <div role="status"><h2>Suspension saved</h2><a href={"/?workspace=sandbox&case=" + encodeURIComponent(saved)}>Open appeal draft</a></div> : <>
+      {message && <p role="status">{message}</p>}
+      {!fields ? <>
+        <label>Notice file <input type="file" accept=".txt,.eml,.pdf" disabled={busy} onChange={(event) => void readFile(event.target.files?.[0] || null)}/></label>
+        <p>Text files, email or text PDF. Maximum 2 MB. Images are not supported.</p>
+        <label>Notice text <textarea value={text} onChange={(event) => { setText(event.target.value); setFile(null); }} rows={12} placeholder="Paste the suspension notice"/></label>
+        <button className="outline-btn" disabled={busy} onClick={() => void review()}>Review fields</button>
+      </> : <>
+        <h2>Review suspension</h2>
+        <p>Check every field before confirming.</p>
+        {(["asin", "product", "date"] as const).map((key) => <label key={key}>
+          {{ asin: "ASIN", product: "Product name", date: "Notice date" }[key]}
+          <input value={fields[key].value ?? ""} onChange={(event) => updateString(key, event.target.value)}/>
+          <small>{fields[key].note}</small>
+        </label>)}
+        <label>Complaint count
+          <input type="number" min="0" value={fields.complaintCount.value ?? ""} onChange={(event) => setFields({ ...fields, complaintCount: { value: event.target.value === "" ? null : Number(event.target.value), note: "Edited by you" } })}/>
+          <small>{fields.complaintCount.note}</small>
+        </label>
+        <label>Violation type
+          <select value={fields.violationType.value ?? ""} onChange={(event) => setFields({ ...fields, violationType: { value: (event.target.value || null) as ViolationType | null, note: "Selected by you" } })}>
+            <option value="">Choose a type</option>{types.map((type) => <option key={type.value} value={type.value}>{type.label}</option>)}
+          </select><small>{fields.violationType.note}</small>
+        </label>
+        <label>Seller
+          <select value={sellerId} onChange={(event) => setSellerId(event.target.value)}>
+            <option value="">Choose a seller</option>{sellers.map((seller) => <option key={seller.id} value={seller.id}>{seller.name}</option>)}
+          </select>
+        </label>
+        <label>Notice text <textarea rows={8} value={text} onChange={(event) => setText(event.target.value)}/></label>
+        <button className="outline-btn" disabled={busy} onClick={() => { setFields(null); setMessage(""); }}>Back</button>
+        <button className="submit-btn" disabled={busy || !sellerId || !fields.violationType.value || !text.trim()} onClick={() => void confirm()}>Confirm</button>
+      </>}
+    </>}
   </main>;
 }

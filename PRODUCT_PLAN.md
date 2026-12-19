@@ -17,6 +17,12 @@ Keep the synthetic hackathon demo usable for the video while adding a shared San
 - Retain confirmed facts and outcomes. Write each outcome to the seller bank and workspace lessons bank. Recall from that seller and reflect on that workspace's lessons. Use other sellers' information as anonymous patterns within the same workspace. Cite only returned memory IDs and use the current seller's confirmed evidence.
 - Preserve the demo's cold start and consolidation behavior. Sandbox begins without history. Keep observations, history, mental models and citations in Judge view. Pages are optional after the main flow works.
 
+## Memory vs database
+
+Hindsight is the learning layer. Retain confirmed outcomes and facts so recall, reflect, observations, recommendations, documents that worked before and attempt-2 letters can use them.
+
+Supabase stores records and files, including notices, uploads, seller profiles, document lists, facts answers, letters and the raw outcome list for My results. Anything that should make future drafts smarter must also be retained in Hindsight. My results is computed from stored records without model calls.
+
 ## Storage and intake
 
 Use Supabase Postgres for workspaces, sellers, cases, outcomes, documents and uploads. Use a private Storage bucket for confirmed files where needed. Access both through server routes only. Keep the service-role key or Supabase server secret key out of browser code and public environment variables. Associate stored objects with the workspace in their paths and metadata.

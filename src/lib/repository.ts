@@ -46,7 +46,7 @@ export function repository(workspace: WorkspaceId) {
       return { id, slug: uniqueSlug, name, category, evidenceOnFile: [...new Set(documents)] };
     },
     async createCase(fields: CaseFields) {
-      return unwrap(await db().from("cases").insert({ ...fields, workspace_id: workspace }).select("id").single()).id as string;
+      return unwrap<{ id: string }>(await db().from("cases").insert({ ...fields, workspace_id: workspace }).select("id").single()).id;
     },
     async addUpload(caseId: string, path: string, name: string) {
       const result = await db().from("uploads").insert({ workspace_id: workspace, case_id: caseId, object_path: path, original_name: name });
@@ -65,7 +65,7 @@ export function repository(workspace: WorkspaceId) {
       return result.data;
     },
     async addOutcome(fields: { case_id: string; result: string; reason: string; poa: unknown; style: string; attached_evidence: string[] }) {
-      return unwrap(await db().from("outcomes").insert({ ...fields, workspace_id: workspace }).select("id,created_at").single());
+      return unwrap<{ id: string; created_at: string }>(await db().from("outcomes").insert({ ...fields, workspace_id: workspace }).select("id,created_at").single());
     },
   };
 }

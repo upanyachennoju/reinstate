@@ -101,10 +101,10 @@ export function SuspensionIntake() {
     setFields((prior) => prior && ({ ...prior, [key]: { value: value || null, note: "Edited by you" } }));
   }
   return <main className="intake-page">
-    <a href="/?workspace=sandbox">← Sandbox</a>
+    <a href="/sandbox">← Sandbox</a>
     <p className="dialog-note">Demo build: shared sandbox, don't upload real account data.</p>
     <h1>New suspension</h1>
-    {saved ? <div role="status"><h2>Suspension saved</h2><a href={"/?workspace=sandbox&case=" + encodeURIComponent(saved)}>Open appeal draft</a></div> : <>
+    {saved ? <div role="status"><h2>Suspension saved</h2><a href={"/sandbox?case=" + encodeURIComponent(saved)}>Open appeal draft</a></div> : <>
       {message && <p role="status">{message}</p>}
       {!fields ? <>
         <label>Notice file <input type="file" accept=".txt,.eml,.pdf" disabled={busy} onChange={(event) => void readFile(event.target.files?.[0] || null)}/></label>

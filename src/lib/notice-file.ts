@@ -19,7 +19,7 @@ export async function extractNoticeText(file: File): Promise<string> {
   }
   if (new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") return "";
   const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs");
-  const task = getDocument({ data: bytes, isEvalSupported: false, useSystemFonts: true });
+  const task = getDocument({ data: bytes, useSystemFonts: true });
   try {
     const pdf = await task.promise;
     const pages: string[] = [];

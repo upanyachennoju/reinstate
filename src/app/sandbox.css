@@ -1,0 +1,23 @@
+.intake-page {
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 32px 24px 72px;
+  color: #23342e;
+}
+.intake-page h1 { font-size: 2rem; font-weight: 700; margin: 18px 0 12px; }
+.intake-page h2 { font-size: 1.4rem; font-weight: 650; margin: 18px 0 10px; }
+.intake-page h3 { font-weight: 650; margin: 12px 0 6px; }
+.intake-page section, .seller-form { margin: 20px 0; padding: 16px; background: white; border: 1px solid #d9e2dd; border-radius: 12px; }
+.intake-page label:not(:has(input[type=checkbox])) { display: block; margin: 12px 0; }
+.intake-page textarea, .intake-page input:not([type=checkbox]), .intake-page select {
+  display: block; width: 100%; margin: 6px 0; padding: 9px 12px;
+  border: 1px solid #bdcbc3; border-radius: 7px; background: white; color: inherit;
+}
+.intake-page textarea { min-height: 70px; }
+.intake-page small { display: block; color: #586c62; }
+.intake-page fieldset { margin: 12px 0; }
+.intake-page .dialog-note { margin: 16px 0; padding: 12px; background: #fff2cd; border-radius: 8px; }
+.intake-page a:not(.submit-btn) { color: #23634a; text-decoration: underline; }
+.sandbox-header, .sandbox-header nav { display: flex; align-items: center; gap: 16px; }
+.sandbox-header { justify-content: space-between; }
+.intake-page pre { overflow: auto; white-space: pre-wrap; }

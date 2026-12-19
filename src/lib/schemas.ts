@@ -13,10 +13,15 @@ export const poaSchema = z.object({
   evidence_checklist: z.array(z.string()),
   citations: z.array(citationSchema),
 });
-export const appealRequestSchema = z.object({ seller: z.string(), noticeText: z.string().min(1), memory: z.boolean() });
+export const appealRequestSchema = z.object({
+  workspace_id: z.enum(["demo", "sandbox"]).default("demo"), case_id: z.string().optional(),
+  seller: z.string(), noticeText: z.string().min(1), memory: z.boolean(),
+});
 export const outcomeRequestSchema = z.object({
+  workspace_id: z.enum(["demo", "sandbox"]).default("demo"),
+  case_id: z.string().optional(),
   seller: z.string(),
-  asin: z.string().regex(/^B0[A-Z0-9]{8}$/i),
+  asin: z.string().regex(/^B0[A-Z0-9]{8}$/i).or(z.literal("")),
   violationType: violationTypeSchema,
   poa: poaSchema,
   result: z.enum(["reinstated", "rejected"]),

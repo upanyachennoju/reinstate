@@ -1,0 +1,116 @@
+"use client";
+import { useEffect, useState } from "react";
+import type { SellerRow } from "@/lib/repository";
+import type { POA } from "@/lib/mock-data";
+import { SellerForm } from "./seller-form";
+
+type Case = {
+  id: string; seller_id: string; notice_text: string; asin: string | null;
+  product: string | null; violation_type: string; notice_date: string | null;
+};
+export function SandboxWorkspace() {
+  const [cases, setCases] = useState<Case[]>([]);
+  const [sellers, setSellers] = useState<SellerRow[]>([]);
+  const [selected, setSelected] = useState("");
+  const [poa, setPoa] = useState<POA | null>(null);
+  const [message, setMessage] = useState("");
+  const [reason, setReason] = useState("");
+  const [evidence, setEvidence] = useState<string[]>([]);
+  const [judge, setJudge] = useState(false);
+  const [memory, setMemory] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+  const current = cases.find((item) => item.id === selected);
+  const seller = sellers.find((item) => item.id === current?.seller_id);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/sandbox/cases?workspace_id=sandbox").then(async (response) => {
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message);
+      if (!active) return;
+      setCases(data.cases); setSellers(data.sellers);
+      setSelected(new URLSearchParams(window.location.search).get("case") || "");
+    }).catch((error) => { if (active) setMessage(error.message || "Could not load Sandbox."); });
+    return () => { active = false; };
+  }, []);
+
+  async function draft() {
+    if (!current || !seller) return;
+    setBusy(true); setMessage(""); setPoa(null);
+    try {
+      const response = await fetch("/api/appeal", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ workspace_id: "sandbox", case_id: current.id, seller: seller.id, noticeText: current.notice_text, memory: true }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not draft the appeal.");
+      setPoa(data);
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not draft the appeal."); }
+    finally { setBusy(false); }
+  }
+  async function record(result: "reinstated" | "rejected") {
+    if (!current || !seller || !poa) return;
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/outcome", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ workspace_id: "sandbox", case_id: current.id, seller: seller.id,
+          asin: current.asin || "", violationType: current.violation_type, poa, result, reason,
+          style: "structured_poa", attachedEvidence: evidence }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not record the outcome.");
+      setMessage("Outcome recorded."); setReason(""); setEvidence([]); setMemory(data);
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not record the outcome."); }
+    finally { setBusy(false); }
+  }
+  async function loadMemory() {
+    if (!seller) return;
+    try {
+      const response = await fetch("/api/memory?workspace_id=sandbox&seller=" + encodeURIComponent(seller.id));
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not load memory.");
+      setMemory(data);
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not load memory."); }
+  }
+  function selectCase(id: string) { setSelected(id); setPoa(null); setMemory(null); setEvidence([]); setReason(""); setMessage(""); }
+  return <main className="intake-page">
+    <header className="sandbox-header"><strong>reinstate</strong><nav><a href="/">Demo workspace</a><span>Sandbox</span></nav></header>
+    <p className="dialog-note">Demo build: shared sandbox, don't upload real account data.</p>
+    <h1>Sandbox</h1>
+    <p>Try a suspension appeal with synthetic data.</p>
+    <a className="submit-btn" href="/sandbox/new-suspension">New suspension</a>
+    {message && <p role="status">{message}</p>}
+    <section><h2>Sellers</h2>
+      {sellers.length ? sellers.map((item) => <p key={item.id}>{item.name} · {item.category}</p>) : <p>No sellers yet.</p>}
+      <details><summary>Create a seller</summary><SellerForm onCreated={(item) => setSellers((prior) => [...prior, item])}/></details>
+    </section>
+    <section><h2>Suspensions</h2>
+      {cases.length ? <ul>{cases.map((item) => <li key={item.id}>
+        <button className="outline-btn" onClick={() => selectCase(item.id)}>{item.product || item.asin || "Suspension"} · {sellers.find((s) => s.id === item.seller_id)?.name}</button>
+      </li>)}</ul> : <p>No suspensions yet.</p>}
+    </section>
+    {current && seller && <section>
+      <h2>Appeal for {seller.name}</h2><p>{current.notice_text}</p>
+      <button className="outline-btn" disabled={busy} onClick={() => void draft()}>{poa ? "Regenerate draft" : "Draft appeal"}</button>
+      {poa && <>
+        <h3>Root cause</h3><textarea value={poa.root_cause} onChange={(event) => setPoa({ ...poa, root_cause: event.target.value })}/>
+        {(["corrective_actions", "preventive_measures"] as const).map((key) => <div key={key}>
+          <h3>{key === "corrective_actions" ? "Corrective actions" : "Preventive measures"}</h3>
+          {poa[key].map((item, index) => <textarea key={index} value={item} onChange={(event) => {
+            const values = [...poa[key]]; values[index] = event.target.value; setPoa({ ...poa, [key]: values });
+          }}/>)}
+        </div>)}
+        <h3>Evidence to consider</h3><p>{poa.evidence_checklist.map((item) => item.replace(/_/g, " ")).join(", ")}</p>
+        <h3>Record outcome</h3><label>Reason<textarea value={reason} onChange={(event) => setReason(event.target.value)}/></label>
+        <fieldset><legend>Documents actually attached</legend>
+          {seller.evidenceOnFile.map((item) => <label key={item}><input type="checkbox" checked={evidence.includes(item)} onChange={(event) =>
+            setEvidence((prior) => event.target.checked ? [...prior, item] : prior.filter((value) => value !== item))}/> {item.replace(/_/g, " ")}</label>)}
+        </fieldset>
+        <button className="outline-btn" disabled={busy} onClick={() => void record("rejected")}>Rejected</button>{" "}
+        <button className="submit-btn" disabled={busy} onClick={() => void record("reinstated")}>Reinstated</button>
+      </>}
+      <p><label><input type="checkbox" checked={judge} onChange={(event) => { setJudge(event.target.checked); if (event.target.checked) void loadMemory(); }}/> Judge view</label></p>
+      {judge && <div><button className="outline-btn" onClick={() => void loadMemory()}>Refresh memory</button><pre>{JSON.stringify({ memory, citations: poa?.citations }, null, 2)}</pre></div>}
+    </section>}
+  </main>;
+}
